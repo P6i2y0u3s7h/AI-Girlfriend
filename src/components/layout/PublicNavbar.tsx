@@ -9,7 +9,7 @@ export function PublicNavbar() {
 
   const navLinks = [
     { label: 'Features', href: '#features' },
-    { label: 'About Aisha', href: '#about' },
+    { label: 'About Seorina', href: '#about' },
     { label: 'Preview', href: '#preview' },
   ];
 

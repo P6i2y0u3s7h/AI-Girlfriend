@@ -126,7 +126,7 @@ export function SignupPage() {
 
             <div className="mt-10 flex flex-col items-center rounded-2xl border border-white/10 bg-white/[0.04] p-5 text-center">
               <AishaAvatar size="lg" pulse />
-              <p className="mt-3 text-sm font-semibold text-white">Aisha is waiting</p>
+              <p className="mt-3 text-sm font-semibold text-white">Seorina is waiting</p>
               <p className="mt-0.5 text-xs text-[#8C7EA6]">Protected Sanctuary</p>
             </div>
           </div>
@@ -138,7 +138,7 @@ export function SignupPage() {
                 Create your account
               </h2>
               <p className="mt-1 text-sm text-[#B8ADC9]">
-                Join Aisha AI with email or Google.
+                Join Seorina AI with email or Google.
               </p>
             </div>
 
@@ -191,7 +191,7 @@ export function SignupPage() {
                     required
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    placeholder="What should Aisha call you?"
+                    placeholder="What should Seorina call you?"
                     className="w-full rounded-2xl border border-white/10 bg-[#0B0714]/60 py-2.5 pr-4 pl-10 text-sm text-white placeholder-[#8C7EA6] outline-none transition-colors focus:border-[#C084FC]/60 focus:ring-2 focus:ring-[#C084FC]/20"
                   />
                 </div>

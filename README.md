@@ -1,4 +1,4 @@
-# Aisha AI — *Your AI Companion, Your Little World.*
+# Seorina AI — *Your AI Companion, Your Little World.*
 
 A premium, dark-glass AI companion web application built with **React + Vite + TypeScript**, **Tailwind CSS v4**, **Framer Motion**, **Supabase** (Auth, Postgres with RLS, Edge Functions), and the **free-tier Groq API** (`openai/gpt-oss-120b`).
 
@@ -71,7 +71,7 @@ supabase functions deploy delete-account
 supabase functions deploy transcribe
 ```
 
-See [GROQ_SETUP.md](./GROQ_SETUP.md) for rate limits and quota-break behavior (`"Aisha is taking a little break. Please try again later. ❤️"`).
+See [GROQ_SETUP.md](./GROQ_SETUP.md) for rate limits and quota-break behavior (`"Seorina is taking a little break. Please try again later. ❤️"`).
 
 ---
 

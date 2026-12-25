@@ -413,7 +413,7 @@ export function SettingsPage() {
                   Daily Greetings & Notifications
                 </h2>
                 <p className="text-[11px] text-[#8C7EA6]">
-                  Strictly opt-in — Aisha never sends unsolicited notifications.
+                  Strictly opt-in — Seorina never sends unsolicited notifications.
                 </p>
               </div>
             </div>
@@ -664,7 +664,7 @@ export function SettingsPage() {
               </div>
 
               <p className="text-xs leading-relaxed text-[#D8CBEB]">
-                This permanently deletes your Aisha AI account and cascades removal of
+                This permanently deletes your Seorina AI account and cascades removal of
                 your profile, conversations, messages, memories, mood history, diary
                 entries, call history, and activity history. This action cannot be undone.
               </p>

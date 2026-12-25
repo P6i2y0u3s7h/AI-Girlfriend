@@ -1,6 +1,6 @@
-# Supabase Authentication Setup — Aisha AI
+# Supabase Authentication Setup — Seorina AI
 
-This guide covers configuring Supabase Auth, Google OAuth, database migrations, and environment variables for **Aisha AI**.
+This guide covers configuring Supabase Auth, Google OAuth, database migrations, and environment variables for **Seorina AI**.
 
 ## 1. Create a Supabase Project
 1. Go to [supabase.com](https://supabase.com) and create a new project.

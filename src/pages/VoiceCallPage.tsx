@@ -367,7 +367,7 @@ export function VoiceCallPage() {
       window.setTimeout(() => startListening(), 150);
     } else if (!sttSupported) {
       setErrorMsg(
-        'Browser speech-to-text is unavailable here. Use the text input below to talk with Aisha via Grok + TTS.'
+        'Browser speech-to-text is unavailable here. Use the text input below to talk with Seorina via Groq + TTS.'
       );
     }
   };
@@ -555,7 +555,7 @@ export function VoiceCallPage() {
 
         {/* Name & Live Status */}
         <h1 className="mt-8 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-          Aisha AI
+          Seorina AI
         </h1>
         <p className="mt-2 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-4 py-1 text-xs font-medium text-[#E9D5FF] backdrop-blur-md">
           <span
@@ -627,7 +627,7 @@ export function VoiceCallPage() {
               type="text"
               value={fallbackInput}
               onChange={(e) => setFallbackInput(e.target.value)}
-              placeholder="Type your message to speak with Aisha..."
+              placeholder="Type your message to speak with Seorina..."
               className="flex-1 rounded-full border border-white/15 bg-[#171024]/85 px-4 py-2.5 text-xs text-white placeholder-[#8C7EA6] outline-none focus:border-[#C084FC]/60"
             />
             <button

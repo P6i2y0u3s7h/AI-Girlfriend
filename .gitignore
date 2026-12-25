@@ -17,6 +17,9 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+# Supabase CLI temp state
+supabase/.temp/
+
 # Editor & OS files
 .vscode/
 .idea/

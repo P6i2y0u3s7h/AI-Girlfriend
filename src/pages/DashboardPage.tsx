@@ -314,11 +314,11 @@ export function DashboardPage() {
             </div>
           </GlassCard>
 
-          {/* 3. Things Aisha Remembers */}
+          {/* 3. Things Seorina Remembers */}
           <GlassCard className="p-5" delay={0.2}>
             <div className="mb-3.5 flex items-center justify-between">
               <h3 className="text-sm font-semibold text-white">
-                Things Aisha Remembers
+                Things Seorina Remembers
               </h3>
               <Link
                 to="/memories"

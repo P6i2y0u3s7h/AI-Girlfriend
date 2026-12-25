@@ -70,7 +70,7 @@ export function ResetPasswordPage() {
             Set a new password
           </h1>
           <p className="mt-2 text-sm text-[#B8ADC9]">
-            Choose a strong password for your Aisha AI account.
+            Choose a strong password for your Seorina AI account.
           </p>
 
           {!user && (

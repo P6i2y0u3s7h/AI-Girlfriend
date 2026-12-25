@@ -48,7 +48,7 @@ const ACTIVITIES: ActivityDef[] = [
   {
     key: 'would_you_rather',
     title: 'Would You Rather',
-    tagline: 'Fun dilemmas and cozy debates with Aisha.',
+    tagline: 'Fun dilemmas and cozy debates with Seorina.',
     badge: 'Choices',
     icon: Scale,
     gradient: 'from-purple-500/25 via-indigo-500/12 to-transparent',

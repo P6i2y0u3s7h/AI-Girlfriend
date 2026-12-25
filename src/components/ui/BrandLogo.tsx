@@ -27,7 +27,7 @@ export function BrandLogo({
       </div>
       <div className="flex flex-col">
         <span className={`${textSize} font-bold tracking-tight text-white leading-none`}>
-          Aisha <span className="gradient-text-pink font-semibold">AI</span>
+          Seorina <span className="gradient-text-pink font-semibold">AI</span>
         </span>
         {showTagline && (
           <span className="mt-1 text-[11px] font-medium tracking-wide text-[#B8ADC9]">

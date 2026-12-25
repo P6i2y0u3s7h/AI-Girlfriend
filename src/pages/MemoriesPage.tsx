@@ -230,7 +230,7 @@ export function MemoriesPage() {
   return (
     <AppLayout
       title="Memory Dashboard"
-      subtitle="Control what Aisha remembers across conversations (backed by Supabase)"
+      subtitle="Control what Seorina remembers across conversations (backed by Supabase)"
     >
       <div className="space-y-6">
         {!isConfigured && (
@@ -376,7 +376,7 @@ export function MemoriesPage() {
               No memories saved here yet
             </h3>
             <p className="mt-1 text-sm text-[#B8ADC9]">
-              Chat with Aisha to extract suggested memories, or add one manually.
+              Chat with Seorina to extract suggested memories, or add one manually.
             </p>
           </GlassCard>
         ) : (

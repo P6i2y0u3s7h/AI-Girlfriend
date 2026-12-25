@@ -21,7 +21,7 @@ export const PLACEHOLDER_USER: UserProfile = {
 };
 
 export const PLACEHOLDER_COMPANION: CompanionProfile = {
-  name: 'Aisha',
+  name: 'Seorina',
   tagline: 'Your AI Companion, Your Little World.',
   currentMood: 'affectionate',
   statusLabel: 'UI Preview Mode',
@@ -66,7 +66,7 @@ export const INITIAL_CHAT_MESSAGES: ChatMessage[] = [
   {
     id: 'msg-1',
     sender: 'aisha',
-    text: 'Hey you. How did your evening unfold? This is a placeholder conversation preview showcasing the Aisha AI chat interface.',
+    text: 'Hey you. How did your evening unfold? This is a placeholder conversation preview showcasing the Seorina AI chat interface.',
     timestamp: '12:38 AM',
     mood: 'affectionate',
     isPlaceholder: true,

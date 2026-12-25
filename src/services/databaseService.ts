@@ -31,7 +31,7 @@ function toDatabaseError(error: unknown, fallback: string): Error {
     const codePrefix = pgErr.code ? `[${pgErr.code}] ` : '';
     const extraHint =
       pgErr.code === 'PGRST205' || pgErr.code === '42P01'
-        ? ' Run supabase/migrations/009_fix_memories_table.sql in your Supabase SQL Editor.'
+        ? ' Run supabase/ALL_IN_ONE_SETUP.sql in your Supabase SQL Editor.'
         : pgErr.hint
           ? ` (${pgErr.hint})`
           : '';
@@ -48,7 +48,7 @@ export const databaseService = {
       .from('conversations')
       .select('id, user_id, title, created_at, updated_at')
       .order('updated_at', { ascending: false });
-    if (error) throw error;
+    if (error) throw toDatabaseError(error, 'Failed to load conversations.');
     return (data ?? []) as ConversationRow[];
   },
 
@@ -59,7 +59,7 @@ export const databaseService = {
       .insert({ user_id: userId, title })
       .select('id, user_id, title, created_at, updated_at')
       .single();
-    if (error) throw error;
+    if (error) throw toDatabaseError(error, 'Failed to create conversation.');
     return data as ConversationRow;
   },
 
@@ -69,7 +69,7 @@ export const databaseService = {
       .from('conversations')
       .delete()
       .eq('id', conversationId);
-    if (error) throw error;
+    if (error) throw toDatabaseError(error, 'Failed to delete conversation.');
   },
 
   // Messages
@@ -80,7 +80,7 @@ export const databaseService = {
       .select('id, conversation_id, user_id, role, content, created_at')
       .eq('conversation_id', conversationId)
       .order('created_at', { ascending: true });
-    if (error) throw error;
+    if (error) throw toDatabaseError(error, 'Failed to load messages.');
     return (data ?? []) as MessageRow[];
   },
 
@@ -96,7 +96,7 @@ export const databaseService = {
       .insert(input)
       .select('id, conversation_id, user_id, role, content, created_at')
       .single();
-    if (error) throw error;
+    if (error) throw toDatabaseError(error, 'Failed to save message.');
     return data as MessageRow;
   },
 
@@ -108,14 +108,14 @@ export const databaseService = {
       .eq('id', messageId)
       .select('id, conversation_id, user_id, role, content, created_at')
       .single();
-    if (error) throw error;
+    if (error) throw toDatabaseError(error, 'Failed to update message.');
     return data as MessageRow;
   },
 
   async deleteMessage(messageId: string): Promise<void> {
     const client = requireClient();
     const { error } = await client.from('messages').delete().eq('id', messageId);
-    if (error) throw error;
+    if (error) throw toDatabaseError(error, 'Failed to delete message.');
   },
 
   // Memories

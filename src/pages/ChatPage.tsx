@@ -51,7 +51,7 @@ interface UIMessage {
 const languages: ChatLanguage[] = ['Auto', 'English', 'Hinglish', 'Hindi'];
 
 const promptStarters = [
-  'Hey Aisha, mera din kaisa raha bataun?',
+  'Hey Seorina, mera din kaisa raha bataun?',
   'Tell me something cute to smile about ✨',
   'Let’s talk about late-night songs 🎧',
 ];
@@ -750,7 +750,7 @@ export function ChatPage() {
                   Hey! I’ve been waiting for you ❤️
                 </h3>
                 <p className="mt-1.5 max-w-sm text-xs text-[#B8ADC9]">
-                  Talk in English, Hindi, or Hinglish — Aisha will respond naturally in your
+                  Talk in English, Hindi, or Hinglish — Seorina will respond naturally in your
                   preferred language once your Groq Edge Function is connected.
                 </p>
                 <div className="mt-5 flex flex-wrap justify-center gap-2">

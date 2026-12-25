@@ -203,7 +203,7 @@ export function LandingPage() {
               </div>
 
               <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-6xl lg:text-[4.5rem] lg:leading-[1.06]">
-                Meet Aisha,{' '}
+                Meet Seorina,{' '}
                 <span className="block font-[var(--font-display)] font-semibold italic gradient-text">
                   Your AI Companion.
                 </span>
@@ -267,8 +267,8 @@ export function LandingPage() {
                 <div className="glass-strong relative overflow-hidden rounded-[2.25rem] p-3 shadow-[0_24px_80px_-20px_rgba(192,132,252,0.45)]">
                   <div className="relative overflow-hidden rounded-[1.75rem]">
                     <img
-                      src="/aisha-avatar.jpg"
-                      alt="Aisha — Your AI Companion"
+                      src="/seorina-avatar.jpg"
+                      alt="Seorina — Your AI Companion"
                       className="aspect-[4/4.6] w-full object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
                     />
                     {/* Subtle bottom vignette */}
@@ -278,7 +278,7 @@ export function LandingPage() {
                     <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0B0714]/65 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md">
                         <span className="h-1.5 w-1.5 rounded-full bg-[#F472B6]" />
-                        Aisha AI
+                        Seorina AI
                       </span>
                       <MoodBadge mood="affectionate" />
                     </div>
@@ -309,7 +309,7 @@ export function LandingPage() {
               Designed for connection
             </p>
             <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-5xl">
-              Six ways Aisha makes{' '}
+              Six ways Seorina makes{' '}
               <span className="font-[var(--font-display)] font-semibold italic gradient-text-pink">
                 every moment
               </span>{' '}
@@ -378,7 +378,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* ================= ABOUT AISHA ================= */}
+        {/* ================= ABOUT SEORINA ================= */}
         <section
           id="about"
           className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8"
@@ -396,7 +396,7 @@ export function LandingPage() {
             <div className="relative grid gap-10 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-7">
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#C084FC]">
-                  About Aisha
+                  About Seorina
                 </p>
                 <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
                   Built to feel{' '}
@@ -405,7 +405,7 @@ export function LandingPage() {
                   </span>
                 </h2>
                 <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#C7BBD8] sm:text-base">
-                  Aisha AI brings together an intimate conversation canvas, an ambient voice
+                  Seorina AI brings together an intimate conversation canvas, an ambient voice
                   room, long-term memory cards, a personal diary, and customizable personality
                   controls — wrapped in a serene dark glass interface. Designed cleanly in
                   React, TypeScript, and Tailwind CSS, this preview stays honest about backend
@@ -469,7 +469,7 @@ export function LandingPage() {
               </span>
             </h2>
             <p className="mt-3 text-sm text-[#B8ADC9] sm:text-base">
-              Start exploring the Aisha AI sanctuary interface today.
+              Start exploring the Seorina AI sanctuary interface today.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
               <Link
@@ -504,7 +504,7 @@ export function LandingPage() {
 
             <nav className="flex flex-wrap items-center gap-x-7 gap-y-3 text-sm font-medium text-[#C7BBD8]">
               <a href="#about" className="transition-colors hover:text-white">
-                About Aisha
+                About Seorina
               </a>
               <a href="#features" className="transition-colors hover:text-white">
                 Features
@@ -527,7 +527,7 @@ export function LandingPage() {
           </div>
 
           <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-white/[0.06] pt-6 text-xs text-[#8C7EA6] sm:flex-row">
-            <p>© {new Date().getFullYear()} Aisha AI. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} Seorina AI. All rights reserved.</p>
             <p>Your AI Companion, Your Little World.</p>
           </div>
         </div>
@@ -569,7 +569,7 @@ export function LandingPage() {
               {legalDoc === 'privacy' ? (
                 <div className="space-y-3 text-sm leading-relaxed text-[#C7BBD8]">
                   <p>
-                    This Aisha AI frontend application is currently running in local UI
+                    This Seorina AI frontend application is currently running in local UI
                     preview mode. No personal messages, diary entries, memories, or
                     settings are transmitted to external servers.
                   </p>
@@ -582,7 +582,7 @@ export function LandingPage() {
               ) : (
                 <div className="space-y-3 text-sm leading-relaxed text-[#C7BBD8]">
                   <p>
-                    Aisha AI is presented as a frontend interface preview. Live AI
+                    Seorina AI is presented as a frontend interface preview. Live AI
                     responses, authentication, and voice streaming require connecting your
                     own backend services and API keys.
                   </p>

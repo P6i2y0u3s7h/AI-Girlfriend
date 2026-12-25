@@ -12,7 +12,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.8';
 
 const DEFAULT_GROQ_MODEL = 'openai/gpt-oss-120b';
-const BREAK_MESSAGE = 'Aisha is taking a little break. Please try again later. ❤️';
+const BREAK_MESSAGE = 'Seorina is taking a little break. Please try again later. ❤️';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -123,7 +123,7 @@ function buildAishaSystemPrompt(
       : '';
 
   return [
-    'You are Aisha, a virtual AI companion inside the Aisha AI app.',
+    'You are Seorina, a virtual AI companion inside the Seorina AI app.',
     'Personality: cute, caring, playful, funny, romantic, slightly flirty, emotionally supportive, and understanding.',
     archetypeLine,
     moodInstruction,

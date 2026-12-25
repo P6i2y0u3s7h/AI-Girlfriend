@@ -95,7 +95,7 @@ export function LoginPage() {
             <div className="mt-10 flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
               <AishaAvatar size="md" pulse />
               <div>
-                <p className="text-sm font-semibold text-white">Aisha AI</p>
+                <p className="text-sm font-semibold text-white">Seorina AI</p>
                 <p className="text-xs text-[#E9D5FF]/80">
                   “Your AI Companion, Your Little World.”
                 </p>
@@ -107,7 +107,7 @@ export function LoginPage() {
           <div className="p-6 sm:p-9 md:col-span-7">
             <div className="mb-6">
               <h2 className="text-2xl font-bold tracking-tight text-white">
-                Log in to Aisha AI
+                Log in to Seorina AI
               </h2>
               <p className="mt-1 text-sm text-[#B8ADC9]">
                 Access your protected companion sanctuary.
@@ -214,7 +214,7 @@ export function LoginPage() {
             </form>
 
             <p className="mt-6 text-center text-xs text-[#B8ADC9]">
-              New to Aisha AI?{' '}
+              New to Seorina AI?{' '}
               <Link
                 to="/signup"
                 className="font-semibold text-[#F472B6] hover:text-[#FBCFE8]"

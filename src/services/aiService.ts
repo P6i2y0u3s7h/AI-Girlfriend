@@ -32,7 +32,7 @@ export interface AIServiceStatus {
 }
 
 export const QUOTA_BREAK_MESSAGE =
-  'Aisha is taking a little break. Please try again later. ❤️';
+  'Seorina is taking a little break. Please try again later. ❤️';
 
 export const aiService = {
   getStatus(): AIServiceStatus {
@@ -69,7 +69,7 @@ export const aiService = {
     } = await supabase.auth.getSession();
 
     if (sessionError || !session?.access_token) {
-      throw new Error('Your session expired. Please sign in again to chat with Aisha.');
+      throw new Error('Your session expired. Please sign in again to chat with Seorina.');
     }
 
     const supabaseUrl = import.meta.env.VITE_SUPABASE_URL.trim().replace(/\/+$/, '');

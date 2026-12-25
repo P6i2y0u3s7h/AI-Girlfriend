@@ -46,7 +46,7 @@ export function TicTacToeGame({
       return;
     }
 
-    // Simple friendly Aisha move (O)
+    // Simple friendly Seorina move (O)
     const empty = next
       .map((val, idx) => (val === null ? idx : -1))
       .filter((idx) => idx !== -1);
@@ -63,7 +63,7 @@ export function TicTacToeGame({
     if (afterAisha) {
       onFinish?.(
         afterAisha === 'O'
-          ? 'Aisha won Tic-Tac-Toe!'
+          ? 'Seorina won Tic-Tac-Toe!'
           : 'Tic-Tac-Toe ended in a draw.'
       );
     }
@@ -80,10 +80,10 @@ export function TicTacToeGame({
         {winner === 'X'
           ? 'You won! 🎉'
           : winner === 'O'
-            ? 'Aisha wins this round! 💜'
+            ? 'Seorina wins this round! 💜'
             : winner === 'draw'
               ? 'It’s a sweet draw! 🤝'
-              : 'You are X · Aisha is O'}
+              : 'You are X · Seorina is O'}
       </p>
 
       <div className="grid grid-cols-3 gap-2.5">

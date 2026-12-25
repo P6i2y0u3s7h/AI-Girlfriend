@@ -281,8 +281,8 @@ export function AishaAvatar({
           <div className="relative h-full w-full overflow-hidden rounded-full bg-[#171024]">
             {!imgError ? (
               <img
-                src="/aisha-avatar.jpg"
-                alt="Aisha AI portrait"
+                src="/seorina-avatar.jpg"
+                alt="Seorina AI portrait"
                 decoding="async"
                 loading={isLarge ? 'eager' : 'lazy'}
                 onError={() => setImgError(true)}

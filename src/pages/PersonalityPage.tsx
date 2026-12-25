@@ -60,7 +60,7 @@ export function PersonalityPage() {
   return (
     <AppLayout
       title="Personality Settings"
-      subtitle="Shape Aisha’s vibe, tone, and conversational style (saved locally)"
+      subtitle="Shape Seorina’s vibe, tone, and conversational style (saved locally)"
     >
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Settings Controls */}

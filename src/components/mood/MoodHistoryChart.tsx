@@ -25,7 +25,7 @@ export function MoodHistoryChart({ entries, enabled }: MoodHistoryChartProps) {
   if (entries.length === 0) {
     return (
       <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-6 text-center text-xs text-[#9E90B8]">
-        No mood history logged yet. Start chatting with Aisha to build your mood chart.
+        No mood history logged yet. Start chatting with Seorina to build your mood chart.
       </div>
     );
   }

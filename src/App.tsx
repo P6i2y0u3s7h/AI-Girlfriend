@@ -56,7 +56,7 @@ function RouteLoader() {
       <AmbientBackground />
       <div className="glass-strong relative z-10 flex flex-col items-center gap-3 rounded-3xl px-8 py-7">
         <Loader2 className="h-7 w-7 animate-spin text-[#C084FC]" />
-        <p className="text-xs font-medium text-[#E9D5FF]">Loading Aisha AI...</p>
+        <p className="text-xs font-medium text-[#E9D5FF]">Loading Seorina AI...</p>
       </div>
     </div>
   );
