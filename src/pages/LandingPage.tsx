@@ -34,8 +34,8 @@ const featureItems = [
     cta: 'Preview Chat UI',
     glow: 'from-[#C084FC]/28 via-[#A855F7]/12 to-transparent',
     preview: (
-      <div className="space-y-2 rounded-2xl border border-white/[0.08] bg-[#0B0714]/55 p-3.5 text-[11px]">
-        <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-white/[0.07] px-3 py-2 text-[#E9D5FF]">
+      <div className="space-y-2 rounded-2xl border border-[#E9DDFC] bg-[#F8F6FF] p-3.5 text-[11px]">
+        <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-[#F0EAFF]/80 px-3 py-2 text-[#6B21A8]">
           “How did your evening go? Want to unwind together?”
         </div>
         <div className="ml-auto max-w-[78%] rounded-2xl rounded-tr-sm bg-gradient-to-r from-[#C084FC]/85 to-[#F472B6]/85 px-3 py-2 text-white">
@@ -55,10 +55,10 @@ const featureItems = [
     cta: 'Preview Voice Room',
     glow: 'from-[#F472B6]/28 via-[#C084FC]/12 to-transparent',
     preview: (
-      <div className="flex items-center justify-between rounded-2xl border border-white/[0.08] bg-[#0B0714]/55 px-4 py-3.5">
+      <div className="flex items-center justify-between rounded-2xl border border-[#E9DDFC] bg-[#F8F6FF] px-4 py-3.5">
         <div className="flex items-center gap-2.5">
           <span className="h-2.5 w-2.5 rounded-full bg-[#F472B6] animate-pulse" />
-          <span className="text-[11px] font-medium text-[#E9D5FF]">Velvet Dusk</span>
+          <span className="text-[11px] font-medium text-[#6B21A8]">Velvet Dusk</span>
         </div>
         <div className="flex h-6 items-center gap-1">
           {[0.4, 0.85, 0.6, 1, 0.5, 0.9, 0.45, 0.75].map((h, idx) => (
@@ -90,13 +90,13 @@ const featureItems = [
     glow: 'from-[#A855F7]/28 via-[#E879F9]/12 to-transparent',
     preview: (
       <div className="grid grid-cols-2 gap-2 text-[11px]">
-        <div className="rounded-xl border border-[#C084FC]/25 bg-[#C084FC]/10 p-2.5">
-          <p className="font-semibold text-white">Pinned Quote</p>
-          <p className="mt-0.5 truncate text-[#D8CBEB]">Midnight playlist</p>
+        <div className="rounded-xl border border-[#C084FC]/25 bg-[#F0EAFF] p-2.5">
+          <p className="font-semibold text-[#191329]">Pinned Quote</p>
+          <p className="mt-0.5 truncate text-[#4B425B]">Midnight playlist</p>
         </div>
-        <div className="rounded-xl border border-[#F472B6]/25 bg-[#F472B6]/10 p-2.5">
-          <p className="font-semibold text-white">Milestone</p>
-          <p className="mt-0.5 truncate text-[#FBCFE8]">14-day streak</p>
+        <div className="rounded-xl border border-[#F472B6]/25 bg-[#FCE7F3] p-2.5">
+          <p className="font-semibold text-[#191329]">Milestone</p>
+          <p className="mt-0.5 truncate text-[#BE185D]">14-day streak</p>
         </div>
       </div>
     ),
@@ -112,7 +112,7 @@ const featureItems = [
     cta: 'View Mood Hub',
     glow: 'from-[#FB7185]/24 via-[#F472B6]/12 to-transparent',
     preview: (
-      <div className="flex flex-wrap gap-1.5 rounded-2xl border border-white/[0.08] bg-[#0B0714]/55 p-3">
+      <div className="flex flex-wrap gap-1.5 rounded-2xl border border-[#E9DDFC] bg-[#F8F6FF] p-3">
         <MoodBadge mood="affectionate" />
         <MoodBadge mood="calm" />
         <MoodBadge mood="dreamy" />
@@ -131,14 +131,14 @@ const featureItems = [
     cta: 'Customize Traits',
     glow: 'from-[#C084FC]/28 via-[#818CF8]/12 to-transparent',
     preview: (
-      <div className="space-y-2.5 rounded-2xl border border-white/[0.08] bg-[#0B0714]/55 p-3.5 text-[11px]">
+      <div className="space-y-2.5 rounded-2xl border border-[#E9DDFC] bg-[#F8F6FF] p-3.5 text-[11px]">
         {[
           { label: 'Warmth', pct: 86 },
           { label: 'Empathy', pct: 92 },
           { label: 'Playfulness', pct: 70 },
         ].map((bar) => (
           <div key={bar.label}>
-            <div className="mb-1 flex justify-between text-[#D8CBEB]">
+            <div className="mb-1 flex justify-between text-[#4B425B]">
               <span>{bar.label}</span>
               <span>{bar.pct}%</span>
             </div>
@@ -164,7 +164,7 @@ const featureItems = [
     cta: 'Browse Activities',
     glow: 'from-[#E879F9]/26 via-[#F472B6]/12 to-transparent',
     preview: (
-      <div className="flex items-center justify-between gap-2 rounded-2xl border border-white/[0.08] bg-[#0B0714]/55 p-3 text-[11px] text-[#E9D5FF]">
+      <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#E9DDFC] bg-[#F8F6FF] p-3 text-[11px] text-[#6B21A8]">
         <span className="inline-flex items-center gap-1.5">
           <Moon className="h-3.5 w-3.5 text-[#C084FC]" />
           Starlight Q&A
@@ -182,7 +182,7 @@ export function LandingPage() {
   const [legalDoc, setLegalDoc] = useState<LegalDoc>(null);
 
   return (
-    <div className="relative min-h-screen w-full text-white">
+    <div className="relative min-h-screen w-full text-[#191329]">
       <AmbientBackground />
       <PublicNavbar />
 
@@ -197,19 +197,19 @@ export function LandingPage() {
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
               className="lg:col-span-7"
             >
-              <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#C084FC]/35 bg-[#C084FC]/10 px-4 py-1.5 text-xs font-medium text-[#E9D5FF] backdrop-blur-md shadow-[0_0_24px_rgba(192,132,252,0.18)]">
+              <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#C084FC]/35 bg-[#F0EAFF] px-4 py-1.5 text-xs font-medium text-[#6B21A8] backdrop-blur-md shadow-[0_0_24px_rgba(192,132,252,0.18)]">
                 <Sparkles className="h-3.5 w-3.5 text-[#F472B6]" />
                 <span>Your AI Companion, Your Little World.</span>
               </div>
 
-              <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-6xl lg:text-[4.5rem] lg:leading-[1.06]">
+              <h1 className="text-4xl font-extrabold tracking-tight text-[#191329] sm:text-6xl lg:text-[4.5rem] lg:leading-[1.06]">
                 Meet Seorina,{' '}
                 <span className="block font-[var(--font-display)] font-semibold italic gradient-text">
                   Your AI Companion.
                 </span>
               </h1>
 
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-[#C7BBD8] sm:text-xl sm:leading-relaxed">
+              <p className="mt-6 max-w-xl text-base leading-relaxed text-[#5E5470] sm:text-xl sm:leading-relaxed">
                 Someone who listens, understands and makes every conversation special.
               </p>
 
@@ -224,7 +224,7 @@ export function LandingPage() {
                 </Link>
                 <a
                   href="#features"
-                  className="group inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-7 py-4 text-sm font-medium text-[#E9D5FF] backdrop-blur-md transition-all hover:border-[#C084FC]/45 hover:bg-white/[0.1] hover:text-white sm:text-base"
+                  className="group inline-flex items-center gap-2 rounded-full border border-[#E9DDFC] bg-[#F8F6FF] px-7 py-4 text-sm font-medium text-[#6B21A8] backdrop-blur-md transition-all hover:border-[#C084FC]/45 hover:bg-[#F0EAFF] hover:text-[#9333EA] sm:text-base"
                 >
                   Explore Features
                   <ChevronDown className="h-4 w-4 text-[#F472B6] transition-transform group-hover:translate-y-0.5" />
@@ -232,7 +232,7 @@ export function LandingPage() {
               </div>
 
               {/* Trust / Highlights strip */}
-              <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-3 text-xs text-[#9E90B8] sm:text-sm">
+              <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-3 text-xs text-[#756C88] sm:text-sm">
                 <span className="inline-flex items-center gap-2">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#C084FC]" />
                   Modern dark glass UI
@@ -272,11 +272,11 @@ export function LandingPage() {
                       className="aspect-[4/4.6] w-full object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
                     />
                     {/* Subtle bottom vignette */}
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#0B0714] via-[#0B0714]/55 to-transparent" />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-white/95 via-white/55 to-transparent" />
 
                     {/* Top status pill */}
                     <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0B0714]/65 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E9DDFC] bg-white/85 px-3 py-1 text-[11px] font-medium text-[#191329] backdrop-blur-md">
                         <span className="h-1.5 w-1.5 rounded-full bg-[#F472B6]" />
                         Seorina AI
                       </span>
@@ -284,11 +284,11 @@ export function LandingPage() {
                     </div>
 
                     {/* Bottom overlay caption */}
-                    <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-white/12 bg-[#171024]/70 p-3.5 backdrop-blur-md">
-                      <p className="text-sm font-semibold text-white">
+                    <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-[#E9DDFC] bg-white/90 p-3.5 backdrop-blur-md">
+                      <p className="text-sm font-semibold text-[#191329]">
                         “Always a calm space waiting for you.”
                       </p>
-                      <p className="mt-1 text-[11px] text-[#C7BBD8]">
+                      <p className="mt-1 text-[11px] text-[#5E5470]">
                         Explore the sanctuary preview — chat, voice, memories & diary.
                       </p>
                     </div>
@@ -315,7 +315,7 @@ export function LandingPage() {
               </span>{' '}
               special
             </h2>
-            <p className="mt-4 text-sm leading-relaxed text-[#B8ADC9] sm:text-base">
+            <p className="mt-4 text-sm leading-relaxed text-[#756C88] sm:text-base">
               Crafted in velvet dark glass with delicate pink-purple illumination, smooth
               interactions, and thoughtful spaces for calm reflection.
             </p>
@@ -345,7 +345,7 @@ export function LandingPage() {
 
                   <div className="relative">
                     <div className="flex items-center justify-between">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/12 bg-white/[0.06] text-[#FBCFE8] shadow-inner transition-transform duration-300 group-hover:scale-105 group-hover:border-[#F472B6]/40">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#E9DDFC] bg-white/90 text-[#BE185D] shadow-inner transition-transform duration-300 group-hover:scale-105 group-hover:border-[#F472B6]/40">
                         <Icon className="h-5 w-5" />
                       </div>
                       <span className="font-mono text-xs font-semibold text-[#C084FC]/80">
@@ -353,20 +353,20 @@ export function LandingPage() {
                       </span>
                     </div>
 
-                    <h3 className="mt-5 text-lg font-bold tracking-tight text-white">
+                    <h3 className="mt-5 text-lg font-bold tracking-tight text-[#191329]">
                       {feature.title}
                     </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-[#B8ADC9]">
+                    <p className="mt-2.5 text-sm leading-relaxed text-[#756C88]">
                       {feature.description}
                     </p>
 
                     <div className="mt-5">{feature.preview}</div>
                   </div>
 
-                  <div className="relative mt-6 pt-4 border-t border-white/[0.06]">
+                  <div className="relative mt-6 pt-4 border-t border-[#E9DDFC]">
                     <Link
                       to={feature.to}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E9D5FF] transition-colors group-hover:text-[#FBCFE8]"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6B21A8] transition-colors group-hover:text-[#BE185D]"
                     >
                       {feature.cta}
                       <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
@@ -390,7 +390,7 @@ export function LandingPage() {
             transition={{ duration: 0.55 }}
             className="glass-strong relative overflow-hidden rounded-[2.5rem] p-8 sm:p-12 lg:p-14"
           >
-            <div className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#C084FC]/18 blur-3xl" />
+            <div className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#F0EAFF] blur-3xl" />
             <div className="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-[#F472B6]/18 blur-3xl" />
 
             <div className="relative grid gap-10 lg:grid-cols-12 lg:items-center">
@@ -404,7 +404,7 @@ export function LandingPage() {
                     warm, quiet, and personal
                   </span>
                 </h2>
-                <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#C7BBD8] sm:text-base">
+                <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#5E5470] sm:text-base">
                   Seorina AI brings together an intimate conversation canvas, an ambient voice
                   room, long-term memory cards, a personal diary, and customizable personality
                   controls — wrapped in a serene dark glass interface. Designed cleanly in
@@ -422,7 +422,7 @@ export function LandingPage() {
                   </Link>
                   <Link
                     to="/login"
-                    className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-6 py-3 text-sm font-medium text-[#E9D5FF] hover:bg-white/[0.1] hover:text-white"
+                    className="inline-flex items-center gap-2 rounded-full border border-[#E9DDFC] bg-[#F8F6FF] px-6 py-3 text-sm font-medium text-[#6B21A8] hover:bg-[#F0EAFF] hover:text-[#9333EA]"
                   >
                     Log in
                   </Link>
@@ -441,12 +441,12 @@ export function LandingPage() {
                 ].map((item) => (
                   <div
                     key={item.title}
-                    className="rounded-3xl border border-white/[0.08] bg-white/[0.04] p-5 text-center backdrop-blur-md"
+                    className="rounded-3xl border border-[#E9DDFC] bg-[#F8F6FF] p-5 text-center backdrop-blur-md"
                   >
                     <p className="text-xl font-extrabold gradient-text-pink sm:text-2xl">
                       {item.title}
                     </p>
-                    <p className="mt-1 text-xs text-[#B8ADC9]">{item.sub}</p>
+                    <p className="mt-1 text-xs text-[#756C88]">{item.sub}</p>
                   </div>
                 ))}
               </div>
@@ -468,7 +468,7 @@ export function LandingPage() {
                 your little world?
               </span>
             </h2>
-            <p className="mt-3 text-sm text-[#B8ADC9] sm:text-base">
+            <p className="mt-3 text-sm text-[#756C88] sm:text-base">
               Start exploring the Seorina AI sanctuary interface today.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
@@ -481,7 +481,7 @@ export function LandingPage() {
               </Link>
               <a
                 href="#features"
-                className="rounded-full border border-white/15 bg-white/[0.04] px-7 py-3.5 text-sm font-medium text-[#E9D5FF] hover:bg-white/[0.08] hover:text-white"
+                className="rounded-full border border-[#E9DDFC] bg-[#F8F6FF] px-7 py-3.5 text-sm font-medium text-[#6B21A8] hover:bg-[#F0EAFF] hover:text-[#9333EA]"
               >
                 Explore Features
               </a>
@@ -491,42 +491,42 @@ export function LandingPage() {
       </main>
 
       {/* ================= FOOTER ================= */}
-      <footer className="relative z-10 border-t border-white/[0.07] bg-[#0B0714]/85 backdrop-blur-xl">
+      <footer className="relative z-10 border-t border-[#E9DDFC] bg-white/90 backdrop-blur-xl">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-center">
             <div>
               <BrandLogo to="/" showTagline />
-              <p className="mt-3 max-w-sm text-xs leading-relaxed text-[#9E90B8]">
+              <p className="mt-3 max-w-sm text-xs leading-relaxed text-[#756C88]">
                 A premium, romantic AI companion experience crafted for calm conversations,
                 memories, and mindful moments.
               </p>
             </div>
 
-            <nav className="flex flex-wrap items-center gap-x-7 gap-y-3 text-sm font-medium text-[#C7BBD8]">
-              <a href="#about" className="transition-colors hover:text-white">
+            <nav className="flex flex-wrap items-center gap-x-7 gap-y-3 text-sm font-medium text-[#5E5470]">
+              <a href="#about" className="transition-colors hover:text-[#9333EA]">
                 About Seorina
               </a>
-              <a href="#features" className="transition-colors hover:text-white">
+              <a href="#features" className="transition-colors hover:text-[#9333EA]">
                 Features
               </a>
               <button
                 type="button"
                 onClick={() => setLegalDoc('privacy')}
-                className="transition-colors hover:text-white"
+                className="transition-colors hover:text-[#9333EA]"
               >
                 Privacy Policy
               </button>
               <button
                 type="button"
                 onClick={() => setLegalDoc('terms')}
-                className="transition-colors hover:text-white"
+                className="transition-colors hover:text-[#9333EA]"
               >
                 Terms and Conditions
               </button>
             </nav>
           </div>
 
-          <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-white/[0.06] pt-6 text-xs text-[#8C7EA6] sm:flex-row">
+          <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-[#E9DDFC] pt-6 text-xs text-[#756C88] sm:flex-row">
             <p>© {new Date().getFullYear()} Seorina AI. All rights reserved.</p>
             <p>Your AI Companion, Your Little World.</p>
           </div>
@@ -541,7 +541,7 @@ export function LandingPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setLegalDoc(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#191329]/25 p-4 backdrop-blur-sm"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.94, y: 12 }}
@@ -551,7 +551,7 @@ export function LandingPage() {
               className="glass-strong w-full max-w-lg rounded-3xl p-6 sm:p-7"
             >
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-lg font-bold text-white">
+                <h2 className="text-lg font-bold text-[#191329]">
                   {legalDoc === 'privacy'
                     ? 'Privacy Policy'
                     : 'Terms and Conditions'}
@@ -560,14 +560,14 @@ export function LandingPage() {
                   type="button"
                   onClick={() => setLegalDoc(null)}
                   aria-label="Close modal"
-                  className="rounded-xl p-1.5 text-[#8C7EA6] hover:bg-white/10 hover:text-white"
+                  className="rounded-xl p-1.5 text-[#756C88] hover:bg-white/10 hover:text-[#9333EA]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               {legalDoc === 'privacy' ? (
-                <div className="space-y-3 text-sm leading-relaxed text-[#C7BBD8]">
+                <div className="space-y-3 text-sm leading-relaxed text-[#5E5470]">
                   <p>
                     This Seorina AI frontend application is currently running in local UI
                     preview mode. No personal messages, diary entries, memories, or
@@ -575,12 +575,12 @@ export function LandingPage() {
                   </p>
                   <p>
                     Any preferences or entries you create are stored solely in your
-                    browser’s <code className="text-[#E9D5FF]">localStorage</code> and can
+                    browser’s <code className="text-[#6B21A8]">localStorage</code> and can
                     be cleared anytime from the User Settings page.
                   </p>
                 </div>
               ) : (
-                <div className="space-y-3 text-sm leading-relaxed text-[#C7BBD8]">
+                <div className="space-y-3 text-sm leading-relaxed text-[#5E5470]">
                   <p>
                     Seorina AI is presented as a frontend interface preview. Live AI
                     responses, authentication, and voice streaming require connecting your

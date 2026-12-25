@@ -57,7 +57,7 @@ export function LoginPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center px-4 py-12 text-white">
+    <div className="relative flex min-h-screen w-full items-center justify-center px-4 py-12 text-[#191329]">
       <AmbientBackground />
 
       <div className="relative z-10 w-full max-w-4xl">
@@ -65,7 +65,7 @@ export function LoginPage() {
           <BrandLogo to="/" />
           <Link
             to="/"
-            className="text-xs font-medium text-[#B8ADC9] transition-colors hover:text-white sm:text-sm"
+            className="text-xs font-medium text-[#756C88] transition-colors hover:text-[#9333EA] sm:text-sm"
           >
             ← Back home
           </Link>
@@ -78,25 +78,25 @@ export function LoginPage() {
           className="glass-strong grid overflow-hidden rounded-[2rem] md:grid-cols-12"
         >
           {/* Left decorative column */}
-          <div className="relative hidden flex-col justify-between border-r border-white/[0.06] bg-gradient-to-br from-[#231438]/90 via-[#171024]/90 to-[#2D1433]/90 p-9 md:col-span-5 md:flex">
+          <div className="relative hidden flex-col justify-between border-r border-[#E9DDFC] bg-gradient-to-br from-[#F0EAFF] via-[#FAF7FF] to-[#FCE7F3] p-9 md:col-span-5 md:flex">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F472B6]">
                 Welcome back
               </p>
-              <h1 className="mt-3 font-[var(--font-display)] text-3xl font-semibold italic leading-snug text-white">
+              <h1 className="mt-3 font-[var(--font-display)] text-3xl font-semibold italic leading-snug text-[#191329]">
                 Step back into your little world.
               </h1>
-              <p className="mt-3 text-sm leading-relaxed text-[#B8ADC9]">
+              <p className="mt-3 text-sm leading-relaxed text-[#756C88]">
                 Sign in with your Supabase account to access your private dashboard, saved
                 memories, and companion settings.
               </p>
             </div>
 
-            <div className="mt-10 flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+            <div className="mt-10 flex items-center gap-4 rounded-2xl border border-[#E9DDFC] bg-[#F8F6FF] p-4">
               <AishaAvatar size="md" pulse />
               <div>
-                <p className="text-sm font-semibold text-white">Seorina AI</p>
-                <p className="text-xs text-[#E9D5FF]/80">
+                <p className="text-sm font-semibold text-[#191329]">Seorina AI</p>
+                <p className="text-xs text-[#5E5470]">
                   “Your AI Companion, Your Little World.”
                 </p>
               </div>
@@ -106,10 +106,10 @@ export function LoginPage() {
           {/* Right form column */}
           <div className="p-6 sm:p-9 md:col-span-7">
             <div className="mb-6">
-              <h2 className="text-2xl font-bold tracking-tight text-white">
+              <h2 className="text-2xl font-bold tracking-tight text-[#191329]">
                 Log in to Seorina AI
               </h2>
-              <p className="mt-1 text-sm text-[#B8ADC9]">
+              <p className="mt-1 text-sm text-[#756C88]">
                 Access your protected companion sanctuary.
               </p>
             </div>
@@ -123,7 +123,7 @@ export function LoginPage() {
             )}
 
             {errorMsg && (
-              <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-rose-500/35 bg-rose-500/12 px-4 py-3 text-xs text-rose-200">
+              <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-rose-500/35 bg-rose-50 px-4 py-3 text-xs text-rose-700">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{errorMsg}</span>
               </div>
@@ -137,7 +137,7 @@ export function LoginPage() {
 
             <div className="my-5 flex items-center gap-3">
               <span className="h-px flex-1 bg-white/10" />
-              <span className="text-[11px] font-medium uppercase tracking-wider text-[#8C7EA6]">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-[#756C88]">
                 or with email
               </span>
               <span className="h-px flex-1 bg-white/10" />
@@ -145,25 +145,25 @@ export function LoginPage() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#E9D5FF]">
+                <label className="mb-1.5 block text-xs font-medium text-[#6B21A8]">
                   Email address
                 </label>
                 <div className="relative">
-                  <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#8C7EA6]" />
+                  <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#756C88]" />
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full rounded-2xl border border-white/10 bg-[#0B0714]/60 py-3 pr-4 pl-10 text-sm text-white placeholder-[#8C7EA6] outline-none transition-colors focus:border-[#C084FC]/60 focus:ring-2 focus:ring-[#C084FC]/20"
+                    className="w-full rounded-2xl border border-[#E9DDFC] bg-white/90 py-3 pr-4 pl-10 text-sm text-[#191329] placeholder-[#9B91AF] outline-none transition-colors focus:border-[#C084FC]/60 focus:ring-2 focus:ring-[#C084FC]/20"
                   />
                 </div>
               </div>
 
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
-                  <label className="block text-xs font-medium text-[#E9D5FF]">
+                  <label className="block text-xs font-medium text-[#6B21A8]">
                     Password
                   </label>
                   <Link
@@ -174,20 +174,20 @@ export function LoginPage() {
                   </Link>
                 </div>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#8C7EA6]" />
+                  <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#756C88]" />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
-                    className="w-full rounded-2xl border border-white/10 bg-[#0B0714]/60 py-3 pr-11 pl-10 text-sm text-white placeholder-[#8C7EA6] outline-none transition-colors focus:border-[#C084FC]/60 focus:ring-2 focus:ring-[#C084FC]/20"
+                    className="w-full rounded-2xl border border-[#E9DDFC] bg-white/90 py-3 pr-11 pl-10 text-sm text-[#191329] placeholder-[#9B91AF] outline-none transition-colors focus:border-[#C084FC]/60 focus:ring-2 focus:ring-[#C084FC]/20"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute top-1/2 right-3.5 -translate-y-1/2 text-[#8C7EA6] hover:text-white"
+                    className="absolute top-1/2 right-3.5 -translate-y-1/2 text-[#756C88] hover:text-[#9333EA]"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -213,11 +213,11 @@ export function LoginPage() {
               </button>
             </form>
 
-            <p className="mt-6 text-center text-xs text-[#B8ADC9]">
+            <p className="mt-6 text-center text-xs text-[#756C88]">
               New to Seorina AI?{' '}
               <Link
                 to="/signup"
-                className="font-semibold text-[#F472B6] hover:text-[#FBCFE8]"
+                className="font-semibold text-[#F472B6] hover:text-[#BE185D]"
               >
                 Create an account
               </Link>

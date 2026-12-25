@@ -10,11 +10,11 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 
   if (loading) {
     return (
-      <div className="relative flex min-h-screen w-full items-center justify-center text-white">
+      <div className="relative flex min-h-screen w-full items-center justify-center text-[#191329]">
         <AmbientBackground />
         <div className="glass-strong relative z-10 flex flex-col items-center gap-3 rounded-3xl px-8 py-7">
           <Loader2 className="h-7 w-7 animate-spin text-[#C084FC]" />
-          <p className="text-sm font-medium text-[#E9D5FF]">Restoring your session...</p>
+          <p className="text-sm font-medium text-[#6B21A8]">Restoring your session...</p>
         </div>
       </div>
     );

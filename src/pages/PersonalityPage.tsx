@@ -67,8 +67,8 @@ export function PersonalityPage() {
         <div className="space-y-6 lg:col-span-8">
           {/* Archetypes */}
           <GlassCard className="p-6">
-            <h2 className="text-base font-semibold text-white">Core Archetype</h2>
-            <p className="mt-1 text-xs text-[#B8ADC9]">
+            <h2 className="text-base font-semibold text-[#191329]">Core Archetype</h2>
+            <p className="mt-1 text-xs text-[#756C88]">
               Choose the baseline personality preset for future AI backend prompts.
             </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -84,16 +84,16 @@ export function PersonalityPage() {
                     className={`rounded-2xl border p-4 text-left transition-all ${
                       active
                         ? 'border-[#C084FC]/55 bg-gradient-to-br from-[#C084FC]/20 to-[#F472B6]/10 shadow-[0_0_24px_-8px_rgba(192,132,252,0.45)]'
-                        : 'border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]'
+                        : 'border-[#E9DDFC] bg-white/80 hover:bg-white/90'
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-semibold text-white">
+                      <span className="text-sm font-semibold text-[#191329]">
                         {item.name}
                       </span>
                       {active && <Check className="h-4 w-4 text-[#F472B6]" />}
                     </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#B8ADC9]">
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#756C88]">
                       {item.desc}
                     </p>
                   </button>
@@ -104,8 +104,8 @@ export function PersonalityPage() {
 
           {/* Sliders */}
           <GlassCard className="p-6">
-            <h2 className="text-base font-semibold text-white">Trait Balance</h2>
-            <p className="mt-1 text-xs text-[#B8ADC9]">
+            <h2 className="text-base font-semibold text-[#191329]">Trait Balance</h2>
+            <p className="mt-1 text-xs text-[#756C88]">
               Fine-tune how expressive each trait should be.
             </p>
             <div className="mt-6 space-y-5">
@@ -115,10 +115,10 @@ export function PersonalityPage() {
                   <div key={key}>
                     <div className="mb-2 flex items-end justify-between gap-2">
                       <div>
-                        <p className="text-sm font-medium text-white">{label}</p>
-                        <p className="text-[11px] text-[#8C7EA6]">{hint}</p>
+                        <p className="text-sm font-medium text-[#191329]">{label}</p>
+                        <p className="text-[11px] text-[#756C88]">{hint}</p>
                       </div>
-                      <span className="rounded-full border border-[#C084FC]/25 bg-[#C084FC]/10 px-2.5 py-0.5 font-mono text-xs text-[#E9D5FF]">
+                      <span className="rounded-full border border-[#C084FC]/25 bg-[#F0EAFF] px-2.5 py-0.5 font-mono text-xs text-[#6B21A8]">
                         {value}%
                       </span>
                     </div>
@@ -147,7 +147,7 @@ export function PersonalityPage() {
           {/* Response & Voice */}
           <GlassCard className="p-6 space-y-5">
             <div>
-              <h2 className="text-base font-semibold text-white">Response Length</h2>
+              <h2 className="text-base font-semibold text-[#191329]">Response Length</h2>
               <div className="mt-3 grid grid-cols-3 gap-2.5">
                 {(['Concise', 'Balanced', 'Expressive'] as const).map((len) => {
                   const active = config.responseLength === len;
@@ -160,8 +160,8 @@ export function PersonalityPage() {
                       }
                       className={`rounded-2xl border py-2.5 text-xs font-semibold transition-all ${
                         active
-                          ? 'border-[#F472B6]/50 bg-[#F472B6]/20 text-white'
-                          : 'border-white/10 bg-white/[0.03] text-[#B8ADC9] hover:text-white'
+                          ? 'border-[#F472B6]/50 bg-[#FCE7F3] text-[#191329]'
+                          : 'border-[#E9DDFC] bg-white/80 text-[#756C88] hover:text-[#9333EA]'
                       }`}
                     >
                       {len}
@@ -172,7 +172,7 @@ export function PersonalityPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-white">
+              <label className="mb-1.5 block text-sm font-medium text-[#191329]">
                 Preferred Voice Preset
               </label>
               <select
@@ -180,7 +180,7 @@ export function PersonalityPage() {
                 onChange={(e) =>
                   setConfig((prev) => ({ ...prev, voicePreset: e.target.value }))
                 }
-                className="w-full rounded-2xl border border-white/10 bg-[#171024] px-4 py-3 text-sm text-white outline-none focus:border-[#C084FC]/60"
+                className="w-full rounded-2xl border border-[#E9DDFC] bg-white px-4 py-3 text-sm text-[#191329] outline-none focus:border-[#C084FC]/60"
               >
                 {VOICE_PRESETS.map((v) => (
                   <option key={v.id} value={v.name}>
@@ -191,7 +191,7 @@ export function PersonalityPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-white">
+              <label className="mb-1.5 block text-sm font-medium text-[#191329]">
                 Personal Preferences & Boundaries
               </label>
               <textarea
@@ -200,7 +200,7 @@ export function PersonalityPage() {
                 onChange={(e) =>
                   setConfig((prev) => ({ ...prev, boundariesNote: e.target.value }))
                 }
-                className="w-full rounded-2xl border border-white/10 bg-[#0B0714]/60 px-4 py-3 text-sm text-white placeholder-[#8C7EA6] outline-none focus:border-[#C084FC]/60"
+                className="w-full rounded-2xl border border-[#E9DDFC] bg-white/90 px-4 py-3 text-sm text-[#191329] placeholder-[#9B91AF] outline-none focus:border-[#C084FC]/60"
               />
             </div>
 
@@ -208,7 +208,7 @@ export function PersonalityPage() {
               <button
                 type="button"
                 onClick={handleReset}
-                className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-4 py-2.5 text-xs font-medium text-[#B8ADC9] hover:text-white"
+                className="inline-flex items-center gap-2 rounded-full border border-[#E9DDFC] bg-[#F8F6FF] px-4 py-2.5 text-xs font-medium text-[#756C88] hover:text-[#9333EA]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Reset Defaults
@@ -240,31 +240,31 @@ export function PersonalityPage() {
             <div className="flex justify-center">
               <AishaAvatar size="lg" pulse />
             </div>
-            <h3 className="mt-5 text-lg font-bold text-white">{config.archetype}</h3>
+            <h3 className="mt-5 text-lg font-bold text-[#191329]">{config.archetype}</h3>
             <p className="mt-1 text-xs text-[#F472B6]">{config.voicePreset} Voice</p>
 
-            <div className="mt-6 space-y-3 rounded-2xl border border-white/[0.07] bg-[#0B0714]/45 p-4 text-left text-xs">
+            <div className="mt-6 space-y-3 rounded-2xl border border-[#E9DDFC] bg-[#F8F6FF]/85 p-4 text-left text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-[#B8ADC9]">Warmth</span>
-                <span className="font-semibold text-white">{config.warmth}%</span>
+                <span className="text-[#756C88]">Warmth</span>
+                <span className="font-semibold text-[#191329]">{config.warmth}%</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#B8ADC9]">Empathy</span>
-                <span className="font-semibold text-white">{config.empathy}%</span>
+                <span className="text-[#756C88]">Empathy</span>
+                <span className="font-semibold text-[#191329]">{config.empathy}%</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#B8ADC9]">Playfulness</span>
-                <span className="font-semibold text-white">{config.playfulness}%</span>
+                <span className="text-[#756C88]">Playfulness</span>
+                <span className="font-semibold text-[#191329]">{config.playfulness}%</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#B8ADC9]">Response Style</span>
-                <span className="font-semibold text-[#E9D5FF]">
+                <span className="text-[#756C88]">Response Style</span>
+                <span className="font-semibold text-[#6B21A8]">
                   {config.responseLength}
                 </span>
               </div>
             </div>
 
-            <p className="mt-5 text-[11px] leading-relaxed text-[#8C7EA6]">
+            <p className="mt-5 text-[11px] leading-relaxed text-[#756C88]">
               These preferences persist in localStorage and can be passed directly to{' '}
               <code className="text-[#C084FC]">aiService.sendMessage()</code> when your
               backend is connected.

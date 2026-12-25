@@ -405,19 +405,19 @@ export function VoiceCallPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-[#0B0714] text-white">
+    <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-[#F8F6FF] text-[#191329]">
       <AmbientBackground />
 
       <header className="relative z-20 flex h-18 items-center justify-between px-4 sm:px-8">
         <Link
           to="/dashboard"
-          className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-[#E9D5FF] backdrop-blur-md transition-colors hover:bg-white/[0.1]"
+          className="inline-flex items-center gap-2 rounded-full border border-[#E9DDFC] bg-[#F8F6FF] px-3.5 py-2 text-xs font-medium text-[#6B21A8] backdrop-blur-md transition-colors hover:bg-[#F0EAFF]"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Home
         </Link>
 
-        <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 font-mono text-xs text-[#E9D5FF] backdrop-blur-md">
+        <div className="flex items-center gap-2 rounded-full border border-[#E9DDFC] bg-[#F8F6FF] px-3.5 py-1.5 font-mono text-xs text-[#6B21A8] backdrop-blur-md">
           <Clock className="h-3.5 w-3.5 text-[#F472B6]" />
           {formatted}
         </div>
@@ -431,8 +431,8 @@ export function VoiceCallPage() {
             aria-label="Voice settings"
             className={`inline-flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-colors ${
               drawerTab === 'settings'
-                ? 'border-[#C084FC]/50 bg-[#C084FC]/20 text-white'
-                : 'border-white/10 bg-white/[0.04] text-[#E9D5FF] hover:bg-white/[0.1]'
+                ? 'border-[#C084FC]/50 bg-[#C084FC]/20 text-[#191329]'
+                : 'border-[#E9DDFC] bg-[#F8F6FF] text-[#6B21A8] hover:bg-[#F0EAFF]'
             }`}
           >
             <SlidersHorizontal className="h-4 w-4" />
@@ -445,8 +445,8 @@ export function VoiceCallPage() {
             aria-label="Call history"
             className={`inline-flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-colors ${
               drawerTab === 'history'
-                ? 'border-[#F472B6]/50 bg-[#F472B6]/20 text-white'
-                : 'border-white/10 bg-white/[0.04] text-[#E9D5FF] hover:bg-white/[0.1]'
+                ? 'border-[#F472B6]/50 bg-[#FCE7F3] text-[#191329]'
+                : 'border-[#E9DDFC] bg-[#F8F6FF] text-[#6B21A8] hover:bg-[#F0EAFF]'
             }`}
           >
             <History className="h-4 w-4" />
@@ -456,25 +456,29 @@ export function VoiceCallPage() {
 
       <main className="relative z-10 mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-4 pb-8 text-center">
         {voice.noFemaleVoiceWarning && (
-          <div className="mb-4 flex w-full max-w-md items-start gap-2.5 rounded-2xl border border-[#C084FC]/30 bg-[#C084FC]/10 px-4 py-2.5 text-left text-[11px] text-[#E9D5FF] backdrop-blur-md">
+          <div className="mb-4 flex w-full max-w-md items-start gap-2.5 rounded-2xl border border-[#C084FC]/30 bg-[#F0EAFF] px-4 py-2.5 text-left text-[11px] text-[#6B21A8] backdrop-blur-md">
             <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F472B6]" />
             <span>{voice.noFemaleVoiceWarning}</span>
           </div>
         )}
 
         {errorMsg && (
-          <div className="mb-5 flex w-full max-w-md items-start gap-2.5 rounded-2xl border border-rose-500/35 bg-rose-500/12 px-4 py-3 text-left text-xs text-rose-200 backdrop-blur-md">
+          <div className="mb-5 flex w-full max-w-md items-start gap-2.5 rounded-2xl border border-rose-500/35 bg-rose-50 px-4 py-3 text-left text-xs text-rose-700 backdrop-blur-md">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
         )}
 
-        <AishaAvatar size="hero" state={avatarState} />
+        <AishaAvatar
+          size="hero"
+          state={avatarState}
+          speechEnergy={voice.speechEnergy}
+        />
 
-        <h1 className="mt-8 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+        <h1 className="mt-8 text-2xl font-bold tracking-tight text-[#191329] sm:text-3xl">
           Seorina AI
         </h1>
-        <p className="mt-2 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-4 py-1 text-xs font-medium text-[#E9D5FF] backdrop-blur-md">
+        <p className="mt-2 inline-flex items-center gap-2 rounded-full border border-[#E9DDFC] bg-[#F8F6FF] px-4 py-1 text-xs font-medium text-[#6B21A8] backdrop-blur-md">
           <span
             className={`h-2 w-2 rounded-full ${
               phase === 'listening'
@@ -489,31 +493,22 @@ export function VoiceCallPage() {
           {statusLabel}
         </p>
 
-        {/* Audio Waveform */}
+        {/* Audio Waveform — strictly driven by real mic levels or speechEnergy */}
         <div className="mt-7 flex h-12 items-center justify-center gap-1.5">
           {levels.map((level, i) => {
-            const speakingWave =
+            const centerWeight = 1 - Math.abs(i - (levels.length - 1) / 2) / ((levels.length - 1) / 2);
+            const barScale =
               phase === 'speaking' && !voice.isPaused
-                ? 0.28 + Math.abs(Math.sin((i + 1) * 0.7)) * 0.65
-                : level;
+                ? Math.max(0.14, voice.speechEnergy * (0.45 + centerWeight * 0.55))
+                : phase === 'listening' && !muted
+                  ? level
+                  : 0.14;
             return (
               <motion.span
                 key={i}
-                animate={
-                  phase === 'speaking' && !voice.isPaused
-                    ? { scaleY: [0.22, speakingWave, 0.28] }
-                    : { scaleY: level }
-                }
-                transition={
-                  phase === 'speaking' && !voice.isPaused
-                    ? {
-                        duration: 0.7 + (i % 4) * 0.14,
-                        repeat: Infinity,
-                        ease: 'easeInOut',
-                      }
-                    : { duration: 0.08 }
-                }
-                className="h-10 w-1.5 origin-center rounded-full bg-gradient-to-t from-[#C084FC] to-[#F472B6]"
+                animate={{ scaleY: barScale }}
+                transition={{ duration: 0.11, ease: 'easeOut' }}
+                className="h-10 w-1.5 origin-center rounded-full bg-gradient-to-t from-[#9333EA] to-[#EC4899]"
               />
             );
           })}
@@ -522,13 +517,13 @@ export function VoiceCallPage() {
         {/* Live Transcript / Response */}
         <div className="mt-6 min-h-[76px] w-full max-w-lg space-y-2">
           {transcript && (
-            <p className="text-xs text-[#B8ADC9]">
-              <span className="font-semibold text-[#E9D5FF]">You: </span>
+            <p className="text-xs text-[#756C88]">
+              <span className="font-semibold text-[#6B21A8]">You: </span>
               {transcript}
             </p>
           )}
           {assistantText && (
-            <p className="rounded-2xl border border-white/[0.08] bg-white/[0.04] px-4 py-2.5 text-sm leading-relaxed text-white backdrop-blur-md">
+            <p className="rounded-2xl border border-[#E9DDFC] bg-[#F8F6FF] px-4 py-2.5 text-sm leading-relaxed text-[#191329] backdrop-blur-md">
               {assistantText}
             </p>
           )}
@@ -544,7 +539,7 @@ export function VoiceCallPage() {
               value={fallbackInput}
               onChange={(e) => setFallbackInput(e.target.value)}
               placeholder="Type your message to speak with Seorina..."
-              className="flex-1 rounded-full border border-white/15 bg-[#171024]/85 px-4 py-2.5 text-xs text-white placeholder-[#8C7EA6] outline-none focus:border-[#C084FC]/60"
+              className="flex-1 rounded-full border border-[#E9DDFC] bg-white/95 px-4 py-2.5 text-xs text-[#191329] placeholder-[#9B91AF] outline-none focus:border-[#C084FC]/60"
             />
             <button
               type="submit"
@@ -566,8 +561,8 @@ export function VoiceCallPage() {
           aria-label={muted ? 'Unmute microphone' : 'Mute microphone'}
           className={`flex h-14 w-14 items-center justify-center rounded-full border backdrop-blur-md transition-all disabled:opacity-40 ${
             muted
-              ? 'border-[#F472B6]/50 bg-[#F472B6]/20 text-[#FBCFE8]'
-              : 'border-white/15 bg-white/[0.06] text-white hover:bg-white/[0.12]'
+              ? 'border-[#F472B6]/50 bg-[#FCE7F3] text-[#BE185D]'
+              : 'border-[#E9DDFC] bg-white/90 text-[#191329] hover:bg-[#E9DDFC]'
           }`}
         >
           {muted ? <MicOff className="h-6 w-6" /> : <Mic className="h-6 w-6" />}
@@ -578,7 +573,7 @@ export function VoiceCallPage() {
             type="button"
             onClick={voice.togglePause}
             aria-label={voice.isPaused ? 'Resume voice' : 'Pause voice'}
-            className="flex h-14 w-14 items-center justify-center rounded-full border border-[#C084FC]/45 bg-[#C084FC]/20 text-white backdrop-blur-md transition-all hover:bg-[#C084FC]/30"
+            className="flex h-14 w-14 items-center justify-center rounded-full border border-[#C084FC]/45 bg-[#C084FC]/20 text-[#191329] backdrop-blur-md transition-all hover:bg-[#C084FC]/30"
           >
             {voice.isPaused ? (
               <Play className="h-5 w-5" />
@@ -616,8 +611,8 @@ export function VoiceCallPage() {
           aria-label={voice.muted ? 'Unmute speaker' : 'Mute speaker'}
           className={`flex h-14 w-14 items-center justify-center rounded-full border backdrop-blur-md transition-all ${
             voice.muted
-              ? 'border-[#C084FC]/50 bg-[#C084FC]/20 text-[#E9D5FF]'
-              : 'border-white/15 bg-white/[0.06] text-white hover:bg-white/[0.12]'
+              ? 'border-[#C084FC]/50 bg-[#C084FC]/20 text-[#6B21A8]'
+              : 'border-[#E9DDFC] bg-white/90 text-[#191329] hover:bg-[#E9DDFC]'
           }`}
         >
           {voice.muted ? (
@@ -636,16 +631,16 @@ export function VoiceCallPage() {
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: 340, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-            className="glass-strong fixed inset-y-0 right-0 z-30 w-80 max-w-[90vw] overflow-y-auto border-l border-white/10 p-6"
+            className="glass-strong fixed inset-y-0 right-0 z-30 w-80 max-w-[90vw] overflow-y-auto border-l border-[#E9DDFC] p-6"
           >
             <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-base font-bold text-white">
+              <h2 className="text-base font-bold text-[#191329]">
                 {drawerTab === 'settings' ? 'Voice Settings' : 'Call History'}
               </h2>
               <button
                 type="button"
                 onClick={() => setDrawerTab(null)}
-                className="rounded-xl p-1.5 text-[#8C7EA6] hover:bg-white/10 hover:text-white"
+                className="rounded-xl p-1.5 text-[#756C88] hover:bg-white/10 hover:text-[#9333EA]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -654,13 +649,13 @@ export function VoiceCallPage() {
             {drawerTab === 'settings' ? (
               <div className="space-y-5 text-xs">
                 <div>
-                  <label className="mb-1.5 block font-medium text-[#E9D5FF]">
+                  <label className="mb-1.5 block font-medium text-[#6B21A8]">
                     Conversation Language
                   </label>
                   <select
                     value={langCode}
                     onChange={(e) => setLangCode(e.target.value)}
-                    className="w-full rounded-2xl border border-white/10 bg-[#171024] px-3 py-2.5 text-white outline-none focus:border-[#C084FC]/60"
+                    className="w-full rounded-2xl border border-[#E9DDFC] bg-white px-3 py-2.5 text-[#191329] outline-none focus:border-[#C084FC]/60"
                   >
                     {langOptions.map((opt) => (
                       <option key={opt.code} value={opt.code}>
@@ -671,18 +666,18 @@ export function VoiceCallPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block font-medium text-[#E9D5FF]">
+                  <label className="mb-1.5 block font-medium text-[#6B21A8]">
                     Female Voice (Auto-ranked)
                   </label>
                   {voice.voices.length === 0 ? (
-                    <p className="text-[#8C7EA6]">
+                    <p className="text-[#756C88]">
                       No browser speech voices detected yet.
                     </p>
                   ) : (
                     <select
                       value={voice.selectedVoiceURI}
                       onChange={(e) => voice.setSelectedVoiceURI(e.target.value)}
-                      className="w-full rounded-2xl border border-white/10 bg-[#171024] px-3 py-2.5 text-white outline-none focus:border-[#C084FC]/60"
+                      className="w-full rounded-2xl border border-[#E9DDFC] bg-white px-3 py-2.5 text-[#191329] outline-none focus:border-[#C084FC]/60"
                     >
                       {voice.voices.map((v) => (
                         <option key={v.voiceURI} value={v.voiceURI}>
@@ -695,7 +690,7 @@ export function VoiceCallPage() {
                 </div>
 
                 <div>
-                  <div className="mb-1.5 flex justify-between font-medium text-[#E9D5FF]">
+                  <div className="mb-1.5 flex justify-between font-medium text-[#6B21A8]">
                     <span>Speech Speed</span>
                     <span>{voice.rate.toFixed(2)}x</span>
                   </div>
@@ -711,7 +706,7 @@ export function VoiceCallPage() {
                 </div>
 
                 <div>
-                  <div className="mb-1.5 flex justify-between font-medium text-[#E9D5FF]">
+                  <div className="mb-1.5 flex justify-between font-medium text-[#6B21A8]">
                     <span>Voice Pitch (Soft/Sweet)</span>
                     <span>{voice.pitch.toFixed(2)}</span>
                   </div>
@@ -727,7 +722,7 @@ export function VoiceCallPage() {
                 </div>
 
                 <div>
-                  <div className="mb-1.5 flex justify-between font-medium text-[#E9D5FF]">
+                  <div className="mb-1.5 flex justify-between font-medium text-[#6B21A8]">
                     <span>Voice Volume</span>
                     <span>{Math.round(voice.volume * 100)}%</span>
                   </div>
@@ -742,8 +737,8 @@ export function VoiceCallPage() {
                   />
                 </div>
 
-                <label className="flex items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-3 cursor-pointer">
-                  <span className="font-medium text-[#E9D5FF]">Auto-Speak Replies</span>
+                <label className="flex items-center justify-between gap-3 rounded-2xl border border-[#E9DDFC] bg-white/80 px-3.5 py-3 cursor-pointer">
+                  <span className="font-medium text-[#6B21A8]">Auto-Speak Replies</span>
                   <input
                     type="checkbox"
                     checked={voice.autoSpeak}
@@ -768,7 +763,7 @@ export function VoiceCallPage() {
             ) : (
               <div className="space-y-2.5">
                 {callHistory.length === 0 ? (
-                  <p className="text-xs text-[#8C7EA6]">
+                  <p className="text-xs text-[#756C88]">
                     No saved voice calls yet. Completed calls are saved automatically
                     to Supabase <code className="text-[#C084FC]">call_history</code>.
                   </p>
@@ -776,15 +771,15 @@ export function VoiceCallPage() {
                   callHistory.map((row) => (
                     <div
                       key={row.id}
-                      className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-3.5 text-xs"
+                      className="rounded-2xl border border-[#E9DDFC] bg-white/80 p-3.5 text-xs"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-semibold text-white">{row.title}</span>
+                        <span className="font-semibold text-[#191329]">{row.title}</span>
                         <span className="font-mono text-[#F472B6]">
                           {formatDuration(row.duration_seconds)}
                         </span>
                       </div>
-                      <p className="mt-1 text-[11px] text-[#8C7EA6]">
+                      <p className="mt-1 text-[11px] text-[#756C88]">
                         {new Date(row.started_at).toLocaleString()} · {row.voice_preset}
                       </p>
                     </div>

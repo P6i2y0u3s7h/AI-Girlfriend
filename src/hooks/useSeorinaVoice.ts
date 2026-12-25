@@ -45,9 +45,11 @@ export function useSeorinaVoice(preferredLang = 'en-IN') {
   const [rawVoices, setRawVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [speechEnergy, setSpeechEnergy] = useState(0);
 
   const sessionTokenRef = useRef(0);
   const pauseTimerRef = useRef<number | null>(null);
+  const energyDecayRef = useRef<number | null>(null);
 
   // Load voices & listen for voiceschanged (essential for Chrome & Edge)
   useEffect(() => {
@@ -91,6 +93,20 @@ export function useSeorinaVoice(preferredLang = 'en-IN') {
       window.clearTimeout(pauseTimerRef.current);
       pauseTimerRef.current = null;
     }
+    if (energyDecayRef.current !== null) {
+      window.clearTimeout(energyDecayRef.current);
+      energyDecayRef.current = null;
+    }
+  }, []);
+
+  const bumpSpeechEnergy = useCallback(() => {
+    setSpeechEnergy(0.92);
+    if (energyDecayRef.current !== null) {
+      window.clearTimeout(energyDecayRef.current);
+    }
+    energyDecayRef.current = window.setTimeout(() => {
+      setSpeechEnergy(0.32);
+    }, 150);
   }, []);
 
   const stop = useCallback(() => {
@@ -101,12 +117,14 @@ export function useSeorinaVoice(preferredLang = 'en-IN') {
     }
     setIsSpeaking(false);
     setIsPaused(false);
+    setSpeechEnergy(0);
   }, [clearPauseTimer, isSupported]);
 
   const pause = useCallback(() => {
     if (!isSupported || !isSpeaking) return;
     window.speechSynthesis.pause();
     setIsPaused(true);
+    setSpeechEnergy(0);
   }, [isSupported, isSpeaking]);
 
   const resume = useCallback(() => {
@@ -183,14 +201,27 @@ export function useSeorinaVoice(preferredLang = 'en-IN') {
         utterance.pitch = prosody.pitch;
         utterance.volume = prefs.volume;
 
+        utterance.onstart = () => {
+          if (sessionTokenRef.current !== myToken) return;
+          bumpSpeechEnergy();
+        };
+
+        // Sync visual glow & visualizer with actual word boundaries
+        utterance.onboundary = () => {
+          if (sessionTokenRef.current !== myToken) return;
+          bumpSpeechEnergy();
+        };
+
         utterance.onend = () => {
           if (sessionTokenRef.current !== myToken) return;
           if (index < sentences.length) {
+            setSpeechEnergy(0.14);
             // Subtle natural conversational pause between sentences
             pauseTimerRef.current = window.setTimeout(speakNext, 160);
           } else {
             setIsSpeaking(false);
             setIsPaused(false);
+            setSpeechEnergy(0);
             options.onEnd?.();
           }
         };
@@ -199,6 +230,7 @@ export function useSeorinaVoice(preferredLang = 'en-IN') {
           if (sessionTokenRef.current !== myToken) return;
           setIsSpeaking(false);
           setIsPaused(false);
+          setSpeechEnergy(0);
           options.onEnd?.();
         };
 
@@ -217,6 +249,7 @@ export function useSeorinaVoice(preferredLang = 'en-IN') {
       preferredLang,
       rawVoices,
       activeVoice,
+      bumpSpeechEnergy,
     ]
   );
 
@@ -271,6 +304,7 @@ export function useSeorinaVoice(preferredLang = 'en-IN') {
     autoSpeak: prefs.autoSpeak,
     isSpeaking,
     isPaused,
+    speechEnergy,
     noFemaleVoiceWarning,
     speak,
     stop,

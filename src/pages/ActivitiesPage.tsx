@@ -344,7 +344,7 @@ export function ActivitiesPage() {
                     abortRef.current?.abort();
                     setActive(null);
                   }}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.05] px-4 py-2 text-xs font-medium text-[#E9D5FF] hover:bg-white/[0.1]"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#E9DDFC] bg-[#F8F6FF] px-4 py-2 text-xs font-medium text-[#6B21A8] hover:bg-[#F0EAFF]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   All Activities
@@ -354,7 +354,7 @@ export function ActivitiesPage() {
                     size="sm"
                     state={generating ? 'talking' : 'smiling'}
                   />
-                  <span className="text-sm font-bold text-white">
+                  <span className="text-sm font-bold text-[#191329]">
                     {active.title}
                   </span>
                 </div>
@@ -371,8 +371,8 @@ export function ActivitiesPage() {
                         onClick={() => setTodMode(m)}
                         className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition-all ${
                           todMode === m
-                            ? 'border-[#F472B6]/55 bg-[#F472B6]/20 text-white'
-                            : 'border-white/10 bg-white/[0.04] text-[#B8ADC9]'
+                            ? 'border-[#F472B6]/55 bg-[#FCE7F3] text-[#191329]'
+                            : 'border-[#E9DDFC] bg-[#F8F6FF] text-[#756C88]'
                         }`}
                       >
                         {m}
@@ -385,7 +385,7 @@ export function ActivitiesPage() {
                   <select
                     value={storyGenre}
                     onChange={(e) => setStoryGenre(e.target.value)}
-                    className="rounded-full border border-white/12 bg-[#171024] px-3.5 py-1.5 text-xs text-white outline-none"
+                    className="rounded-full border border-[#E9DDFC] bg-white px-3.5 py-1.5 text-xs text-[#191329] outline-none"
                   >
                     <option>Rainy Café</option>
                     <option>Starlight Fantasy</option>
@@ -401,8 +401,8 @@ export function ActivitiesPage() {
                       onClick={() => setShowTicTacToe(true)}
                       className={`rounded-full border px-4 py-1.5 text-xs font-semibold ${
                         showTicTacToe
-                          ? 'border-[#F472B6]/55 bg-[#F472B6]/20 text-white'
-                          : 'border-white/10 bg-white/[0.04] text-[#B8ADC9]'
+                          ? 'border-[#F472B6]/55 bg-[#FCE7F3] text-[#191329]'
+                          : 'border-[#E9DDFC] bg-[#F8F6FF] text-[#756C88]'
                       }`}
                     >
                       Play Tic-Tac-Toe
@@ -417,8 +417,8 @@ export function ActivitiesPage() {
                         }}
                         className={`rounded-full border px-3.5 py-1.5 text-xs font-medium ${
                           !showTicTacToe && miniGame === g
-                            ? 'border-[#C084FC]/55 bg-[#C084FC]/20 text-white'
-                            : 'border-white/10 bg-white/[0.04] text-[#B8ADC9]'
+                            ? 'border-[#C084FC]/55 bg-[#C084FC]/20 text-[#191329]'
+                            : 'border-[#E9DDFC] bg-[#F8F6FF] text-[#756C88]'
                         }`}
                       >
                         {g}
@@ -452,7 +452,7 @@ export function ActivitiesPage() {
                   <button
                     type="button"
                     onClick={handleMarkChallengeComplete}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-500/25"
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     Mark Completed
@@ -461,14 +461,14 @@ export function ActivitiesPage() {
               </div>
 
               {errorMsg && (
-                <div className="mb-4 flex items-start gap-2 rounded-2xl border border-rose-500/35 bg-rose-500/12 px-4 py-3 text-xs text-rose-200">
+                <div className="mb-4 flex items-start gap-2 rounded-2xl border border-rose-500/35 bg-rose-50 px-4 py-3 text-xs text-rose-700">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{errorMsg}</span>
                 </div>
               )}
 
               {savedNotice && (
-                <div className="mb-4 flex items-center gap-2 rounded-2xl border border-emerald-500/35 bg-emerald-500/12 px-4 py-2.5 text-xs text-emerald-200">
+                <div className="mb-4 flex items-center gap-2 rounded-2xl border border-emerald-500/35 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-700">
                   <CheckCircle2 className="h-4 w-4 shrink-0" />
                   <span>{savedNotice}</span>
                 </div>
@@ -476,7 +476,7 @@ export function ActivitiesPage() {
 
               {/* Built-in Tic-Tac-Toe Board */}
               {showTicTacToe ? (
-                <div className="rounded-3xl border border-white/[0.08] bg-[#0B0714]/50 p-6">
+                <div className="rounded-3xl border border-[#E9DDFC] bg-[#F8F6FF] p-6">
                   <TicTacToeGame
                     onFinish={(summary) => {
                       setSavedNotice(summary);
@@ -492,13 +492,13 @@ export function ActivitiesPage() {
               ) : (
                 <>
                   {/* Interactive Turn Thread */}
-                  <div className="min-h-[220px] max-h-[400px] space-y-3 overflow-y-auto rounded-3xl border border-white/[0.08] bg-[#0B0714]/45 p-5">
+                  <div className="min-h-[220px] max-h-[400px] space-y-3 overflow-y-auto rounded-3xl border border-[#E9DDFC] bg-[#F8F6FF]/85 p-5">
                     {turns.length === 0 ? (
                       <div className="flex h-44 flex-col items-center justify-center text-center">
-                        <p className="text-sm font-medium text-[#E9D5FF]">
+                        <p className="text-sm font-medium text-[#6B21A8]">
                           {active.tagline}
                         </p>
-                        <p className="mt-1.5 text-xs text-[#8C7EA6]">
+                        <p className="mt-1.5 text-xs text-[#756C88]">
                           Click “Start with Groq” to generate a fresh interactive prompt.
                         </p>
                       </div>
@@ -511,7 +511,7 @@ export function ActivitiesPage() {
                           className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
                             turn.role === 'user'
                               ? 'ml-auto bg-gradient-to-r from-[#C084FC] to-[#F472B6] text-white'
-                              : 'border border-white/[0.08] bg-white/[0.06] text-[#F3ECFF]'
+                              : 'border border-[#E9DDFC] bg-white/90 text-[#191329]'
                           }`}
                         >
                           {turn.text || '…'}
@@ -528,14 +528,14 @@ export function ActivitiesPage() {
                           <button
                             type="button"
                             onClick={() => handleSendAnswer(undefined, 'I choose Option A!')}
-                            className="rounded-full border border-[#C084FC]/35 bg-[#C084FC]/15 px-4 py-1.5 text-xs font-medium text-[#E9D5FF] hover:bg-[#C084FC]/25"
+                            className="rounded-full border border-[#C084FC]/35 bg-[#F0EAFF] px-4 py-1.5 text-xs font-medium text-[#6B21A8] hover:bg-[#C084FC]/25"
                           >
                             Pick Option A
                           </button>
                           <button
                             type="button"
                             onClick={() => handleSendAnswer(undefined, 'I choose Option B!')}
-                            className="rounded-full border border-[#F472B6]/35 bg-[#F472B6]/15 px-4 py-1.5 text-xs font-medium text-[#FBCFE8] hover:bg-[#F472B6]/25"
+                            className="rounded-full border border-[#F472B6]/35 bg-[#FCE7F3] px-4 py-1.5 text-xs font-medium text-[#BE185D] hover:bg-[#F472B6]/25"
                           >
                             Pick Option B
                           </button>
@@ -545,7 +545,7 @@ export function ActivitiesPage() {
                         <button
                           type="button"
                           onClick={() => handleSendAnswer(undefined, 'Give me a small hint please!')}
-                          className="rounded-full border border-white/15 bg-white/[0.05] px-4 py-1.5 text-xs text-[#E9D5FF] hover:bg-white/[0.1]"
+                          className="rounded-full border border-[#E9DDFC] bg-[#F8F6FF] px-4 py-1.5 text-xs text-[#6B21A8] hover:bg-[#F0EAFF]"
                         >
                           Need a Hint
                         </button>
@@ -565,7 +565,7 @@ export function ActivitiesPage() {
                           ? 'Continue the story...'
                           : 'Type your answer or reply...'
                       }
-                      className="flex-1 rounded-2xl border border-white/10 bg-[#171024]/85 px-4 py-3 text-sm text-white placeholder-[#8C7EA6] outline-none focus:border-[#C084FC]/60"
+                      className="flex-1 rounded-2xl border border-[#E9DDFC] bg-white/95 px-4 py-3 text-sm text-[#191329] placeholder-[#9B91AF] outline-none focus:border-[#C084FC]/60"
                     />
                     <button
                       type="submit"
@@ -589,8 +589,8 @@ export function ActivitiesPage() {
                 onClick={() => setTab('hub')}
                 className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-all ${
                   tab === 'hub'
-                    ? 'border-[#C084FC]/50 bg-[#C084FC]/20 text-white'
-                    : 'border-white/10 bg-white/[0.03] text-[#B8ADC9] hover:text-white'
+                    ? 'border-[#C084FC]/50 bg-[#C084FC]/20 text-[#191329]'
+                    : 'border-[#E9DDFC] bg-white/80 text-[#756C88] hover:text-[#9333EA]'
                 }`}
               >
                 <Sparkles className="h-3.5 w-3.5 text-[#F472B6]" />
@@ -601,8 +601,8 @@ export function ActivitiesPage() {
                 onClick={() => setTab('history')}
                 className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-all ${
                   tab === 'history'
-                    ? 'border-[#F472B6]/50 bg-[#F472B6]/20 text-white'
-                    : 'border-white/10 bg-white/[0.03] text-[#B8ADC9] hover:text-white'
+                    ? 'border-[#F472B6]/50 bg-[#FCE7F3] text-[#191329]'
+                    : 'border-[#E9DDFC] bg-white/80 text-[#756C88] hover:text-[#9333EA]'
                 }`}
               >
                 <History className="h-3.5 w-3.5 text-[#C084FC]" />
@@ -626,22 +626,22 @@ export function ActivitiesPage() {
                       />
                       <div className="relative">
                         <div className="flex items-center justify-between">
-                          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.08] text-white">
+                          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#E9DDFC] bg-[#F0EAFF] text-[#191329]">
                             <Icon className="h-5 w-5" />
                           </div>
-                          <span className="rounded-full bg-black/25 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#FBCFE8]">
+                          <span className="rounded-full bg-[#F0EAFF] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#BE185D]">
                             {item.badge}
                           </span>
                         </div>
-                        <h3 className="mt-4 text-lg font-bold text-white">
+                        <h3 className="mt-4 text-lg font-bold text-[#191329]">
                           {item.title}
                         </h3>
-                        <p className="mt-1.5 text-xs leading-relaxed text-[#E9D5FF]/85">
+                        <p className="mt-1.5 text-xs leading-relaxed text-[#5E5470]">
                           {item.tagline}
                         </p>
                       </div>
 
-                      <div className="relative mt-5 pt-4 border-t border-white/10">
+                      <div className="relative mt-5 pt-4 border-t border-[#E9DDFC]">
                         <button
                           type="button"
                           onClick={() => handleOpenActivity(item)}
@@ -657,10 +657,10 @@ export function ActivitiesPage() {
             ) : history.length === 0 ? (
               <GlassCard className="p-12 text-center">
                 <History className="mx-auto h-10 w-10 text-[#C084FC]/60" />
-                <h3 className="mt-4 text-base font-semibold text-white">
+                <h3 className="mt-4 text-base font-semibold text-[#191329]">
                   No activity history yet
                 </h3>
-                <p className="mt-1 text-sm text-[#B8ADC9]">
+                <p className="mt-1 text-sm text-[#756C88]">
                   Play any activity and your sessions will be saved in Supabase.
                 </p>
               </GlassCard>
@@ -669,16 +669,16 @@ export function ActivitiesPage() {
                 {history.map((row) => (
                   <GlassCard key={row.id} className="p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="rounded-full border border-[#C084FC]/30 bg-[#C084FC]/15 px-3 py-0.5 text-xs font-semibold text-[#E9D5FF]">
+                      <span className="rounded-full border border-[#C084FC]/30 bg-[#F0EAFF] px-3 py-0.5 text-xs font-semibold text-[#6B21A8]">
                         {row.activity_title}
                       </span>
-                      <span className="text-[11px] text-[#8C7EA6]">
+                      <span className="text-[11px] text-[#756C88]">
                         {new Date(row.created_at).toLocaleString()}
                       </span>
                     </div>
-                    <p className="mt-2.5 text-xs text-[#D8CBEB]">{row.prompt}</p>
+                    <p className="mt-2.5 text-xs text-[#4B425B]">{row.prompt}</p>
                     {row.user_response && (
-                      <p className="mt-1.5 text-xs text-[#FBCFE8]">
+                      <p className="mt-1.5 text-xs text-[#BE185D]">
                         You: {row.user_response}
                       </p>
                     )}

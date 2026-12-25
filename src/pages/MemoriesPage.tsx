@@ -241,7 +241,7 @@ export function MemoriesPage() {
         )}
 
         {errorMsg && (
-          <div className="flex items-start gap-2.5 rounded-2xl border border-rose-500/35 bg-rose-500/12 px-4 py-3 text-xs text-rose-200">
+          <div className="flex items-start gap-2.5 rounded-2xl border border-rose-500/35 bg-rose-50 px-4 py-3 text-xs text-rose-700">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
@@ -250,27 +250,27 @@ export function MemoriesPage() {
         {/* Top Stats + Master Memory Toggle */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <GlassCard className="p-5">
-            <p className="text-xs font-medium text-[#B8ADC9]">Total Memories</p>
-            <p className="mt-2 text-2xl font-bold text-white">
+            <p className="text-xs font-medium text-[#756C88]">Total Memories</p>
+            <p className="mt-2 text-2xl font-bold text-[#191329]">
               {loading ? '…' : showRealCounts ? memories.length : '—'}
             </p>
           </GlassCard>
           <GlassCard className="p-5">
-            <p className="text-xs font-medium text-[#B8ADC9]">Pinned</p>
+            <p className="text-xs font-medium text-[#756C88]">Pinned</p>
             <p className="mt-2 text-2xl font-bold gradient-text-pink">
               {loading ? '…' : showRealCounts ? pinnedCount : '—'}
             </p>
           </GlassCard>
           <GlassCard className="p-5">
-            <p className="text-xs font-medium text-[#B8ADC9]">High Importance</p>
-            <p className="mt-2 text-2xl font-bold text-[#E9D5FF]">
+            <p className="text-xs font-medium text-[#756C88]">High Importance</p>
+            <p className="mt-2 text-2xl font-bold text-[#6B21A8]">
               {loading ? '…' : showRealCounts ? coreCount : '—'}
             </p>
           </GlassCard>
           <GlassCard className="flex items-center justify-between gap-3 p-5">
             <div>
-              <p className="text-xs font-medium text-[#B8ADC9]">Memory System</p>
-              <p className="mt-1 text-sm font-semibold text-white">
+              <p className="text-xs font-medium text-[#756C88]">Memory System</p>
+              <p className="mt-1 text-sm font-semibold text-[#191329]">
                 {memoryEnabled ? 'Active' : 'Disabled'}
               </p>
             </div>
@@ -282,7 +282,7 @@ export function MemoriesPage() {
               className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors disabled:opacity-50 ${
                 memoryEnabled
                   ? 'border-[#F472B6]/50 bg-gradient-to-r from-[#C084FC] to-[#F472B6]'
-                  : 'border-white/15 bg-white/10'
+                  : 'border-[#E9DDFC] bg-white/10'
               }`}
             >
               <span
@@ -298,18 +298,18 @@ export function MemoriesPage() {
         <GlassCard className="p-4 sm:p-5">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="relative flex-1 max-w-md">
-              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#8C7EA6]" />
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#756C88]" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search memories..."
-                className="w-full rounded-2xl border border-white/10 bg-[#0B0714]/60 py-2.5 pr-4 pl-10 text-sm text-white placeholder-[#8C7EA6] outline-none focus:border-[#C084FC]/60"
+                className="w-full rounded-2xl border border-[#E9DDFC] bg-white/90 py-2.5 pr-4 pl-10 text-sm text-[#191329] placeholder-[#9B91AF] outline-none focus:border-[#C084FC]/60"
               />
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 text-[11px] text-[#9E90B8]">
+              <span className="inline-flex items-center gap-1.5 text-[11px] text-[#756C88]">
                 <ShieldCheck className="h-3.5 w-3.5 text-[#C084FC]" />
                 Passwords & API keys blocked
               </span>
@@ -334,8 +334,8 @@ export function MemoriesPage() {
                   onClick={() => setSelectedCategory(cat)}
                   className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-all ${
                     active
-                      ? 'border-[#C084FC]/55 bg-[#C084FC]/20 text-white'
-                      : 'border-white/10 bg-white/[0.03] text-[#B8ADC9] hover:border-white/20 hover:text-white'
+                      ? 'border-[#C084FC]/55 bg-[#C084FC]/20 text-[#191329]'
+                      : 'border-[#E9DDFC] bg-white/80 text-[#756C88] hover:border-[#D8B4FE] hover:text-[#9333EA]'
                   }`}
                 >
                   {cat}
@@ -347,17 +347,17 @@ export function MemoriesPage() {
 
         {/* Memories Grid */}
         {loading ? (
-          <div className="flex items-center justify-center py-16 text-sm text-[#B8ADC9]">
+          <div className="flex items-center justify-center py-16 text-sm text-[#756C88]">
             <Loader2 className="mr-2 h-5 w-5 animate-spin text-[#C084FC]" />
             Loading memories...
           </div>
         ) : loadError ? (
           <GlassCard className="border-rose-500/30 p-10 text-center">
             <AlertCircle className="mx-auto h-10 w-10 text-rose-400" />
-            <h3 className="mt-4 text-base font-semibold text-white">
+            <h3 className="mt-4 text-base font-semibold text-[#191329]">
               Could not load memories from Supabase
             </h3>
-            <p className="mx-auto mt-2 max-w-lg text-xs leading-relaxed text-rose-200">
+            <p className="mx-auto mt-2 max-w-lg text-xs leading-relaxed text-rose-700">
               {loadError}
             </p>
             <button
@@ -372,10 +372,10 @@ export function MemoriesPage() {
         ) : filtered.length === 0 ? (
           <GlassCard className="p-12 text-center">
             <Brain className="mx-auto h-10 w-10 text-[#C084FC]/60" />
-            <h3 className="mt-4 text-base font-semibold text-white">
+            <h3 className="mt-4 text-base font-semibold text-[#191329]">
               No memories saved here yet
             </h3>
-            <p className="mt-1 text-sm text-[#B8ADC9]">
+            <p className="mt-1 text-sm text-[#756C88]">
               Chat with Seorina to extract suggested memories, or add one manually.
             </p>
           </GlassCard>
@@ -390,7 +390,7 @@ export function MemoriesPage() {
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <span className="rounded-full border border-[#C084FC]/25 bg-[#C084FC]/12 px-2.5 py-0.5 text-[10px] font-semibold text-[#E9D5FF]">
+                    <span className="rounded-full border border-[#C084FC]/25 bg-[#F0EAFF] px-2.5 py-0.5 text-[10px] font-semibold text-[#6B21A8]">
                       {mem.memory_type}
                     </span>
 
@@ -401,8 +401,8 @@ export function MemoriesPage() {
                         title={mem.is_pinned ? 'Unpin memory' : 'Pin memory'}
                         className={`rounded-lg p-1.5 transition-colors ${
                           mem.is_pinned
-                            ? 'bg-[#F472B6]/20 text-[#FBCFE8]'
-                            : 'text-[#8C7EA6] hover:bg-white/10 hover:text-white'
+                            ? 'bg-[#FCE7F3] text-[#BE185D]'
+                            : 'text-[#756C88] hover:bg-white/10 hover:text-[#9333EA]'
                         }`}
                       >
                         <Pin className="h-3.5 w-3.5" />
@@ -411,7 +411,7 @@ export function MemoriesPage() {
                         type="button"
                         onClick={() => openEditModal(mem)}
                         title="Edit memory"
-                        className="rounded-lg p-1.5 text-[#8C7EA6] transition-colors hover:bg-white/10 hover:text-white"
+                        className="rounded-lg p-1.5 text-[#756C88] transition-colors hover:bg-white/10 hover:text-[#9333EA]"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
@@ -419,19 +419,19 @@ export function MemoriesPage() {
                         type="button"
                         onClick={() => handleDelete(mem.id)}
                         title="Delete memory"
-                        className="rounded-lg p-1.5 text-[#8C7EA6] transition-colors hover:bg-rose-500/15 hover:text-rose-300"
+                        className="rounded-lg p-1.5 text-[#756C88] transition-colors hover:bg-rose-50 hover:text-rose-600"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </div>
 
-                  <p className="mt-4 text-sm leading-relaxed text-[#F3ECFF]">
+                  <p className="mt-4 text-sm leading-relaxed text-[#191329]">
                     {mem.memory_content}
                   </p>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between border-t border-white/[0.06] pt-3 text-[11px] text-[#8C7EA6]">
+                <div className="mt-5 flex items-center justify-between border-t border-[#E9DDFC] pt-3 text-[11px] text-[#756C88]">
                   <div className="flex items-center gap-1.5">
                     <Sparkles className="h-3 w-3 text-[#F472B6]" />
                     <span>
@@ -454,7 +454,7 @@ export function MemoriesPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setModalOpen(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#191329]/25 p-4 backdrop-blur-sm"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.94, y: 12 }}
@@ -464,20 +464,20 @@ export function MemoriesPage() {
               className="glass-strong w-full max-w-md rounded-3xl p-6"
             >
               <div className="mb-5 flex items-center justify-between">
-                <h2 className="text-lg font-bold text-white">
+                <h2 className="text-lg font-bold text-[#191329]">
                   {editingMemory ? 'Edit Memory' : 'Add Memory'}
                 </h2>
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-xl p-1.5 text-[#8C7EA6] hover:bg-white/10 hover:text-white"
+                  className="rounded-xl p-1.5 text-[#756C88] hover:bg-white/10 hover:text-[#9333EA]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               {formError && (
-                <div className="mb-4 flex items-start gap-2 rounded-2xl border border-rose-500/35 bg-rose-500/12 px-3.5 py-2.5 text-xs text-rose-200">
+                <div className="mb-4 flex items-start gap-2 rounded-2xl border border-rose-500/35 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
                   <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   <span>{formError}</span>
                 </div>
@@ -485,13 +485,13 @@ export function MemoriesPage() {
 
               <form onSubmit={handleSave} className="space-y-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#E9D5FF]">
+                  <label className="mb-1.5 block text-xs font-medium text-[#6B21A8]">
                     Category
                   </label>
                   <select
                     value={formType}
                     onChange={(e) => setFormType(e.target.value as MemoryType)}
-                    className="w-full rounded-2xl border border-white/10 bg-[#171024] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]/60"
+                    className="w-full rounded-2xl border border-[#E9DDFC] bg-white px-4 py-2.5 text-sm text-[#191329] outline-none focus:border-[#C084FC]/60"
                   >
                     {MEMORY_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
@@ -502,7 +502,7 @@ export function MemoriesPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#E9D5FF]">
+                  <label className="mb-1.5 block text-xs font-medium text-[#6B21A8]">
                     Memory content
                   </label>
                   <textarea
@@ -512,12 +512,12 @@ export function MemoriesPage() {
                     value={formContent}
                     onChange={(e) => setFormContent(e.target.value)}
                     placeholder="e.g. User's name is Aryan."
-                    className="w-full rounded-2xl border border-white/10 bg-[#0B0714]/70 px-4 py-2.5 text-sm text-white placeholder-[#8C7EA6] outline-none focus:border-[#C084FC]/60"
+                    className="w-full rounded-2xl border border-[#E9DDFC] bg-white/90 px-4 py-2.5 text-sm text-[#191329] placeholder-[#9B91AF] outline-none focus:border-[#C084FC]/60"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 flex items-center justify-between text-xs font-medium text-[#E9D5FF]">
+                  <label className="mb-1.5 flex items-center justify-between text-xs font-medium text-[#6B21A8]">
                     <span>Importance</span>
                     <span>
                       {formImportance}/5 ({importanceLabels[formImportance]})
@@ -539,7 +539,7 @@ export function MemoriesPage() {
                   <button
                     type="button"
                     onClick={() => setModalOpen(false)}
-                    className="rounded-full px-4 py-2 text-xs font-medium text-[#B8ADC9] hover:text-white"
+                    className="rounded-full px-4 py-2 text-xs font-medium text-[#756C88] hover:text-[#9333EA]"
                   >
                     Cancel
                   </button>

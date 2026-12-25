@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
 import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
@@ -52,11 +53,11 @@ const SettingsPage = lazy(() =>
 
 function RouteLoader() {
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center text-white">
+    <div className="relative flex min-h-screen w-full items-center justify-center text-[#191329]">
       <AmbientBackground />
       <div className="glass-strong relative z-10 flex flex-col items-center gap-3 rounded-3xl px-8 py-7">
         <Loader2 className="h-7 w-7 animate-spin text-[#C084FC]" />
-        <p className="text-xs font-medium text-[#E9D5FF]">Loading Seorina AI...</p>
+        <p className="text-xs font-medium text-[#6B21A8]">Loading Seorina AI...</p>
       </div>
     </div>
   );
@@ -64,9 +65,10 @@ function RouteLoader() {
 
 export function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Suspense fallback={<RouteLoader />}>
+    <MotionConfig reducedMotion="user">
+      <AuthProvider>
+        <BrowserRouter>
+          <Suspense fallback={<RouteLoader />}>
           <Routes>
             {/* Public Routes */}
             <Route path="/" element={<LandingPage />} />
@@ -146,6 +148,7 @@ export function App() {
         </Suspense>
       </BrowserRouter>
     </AuthProvider>
+    </MotionConfig>
   );
 }
 

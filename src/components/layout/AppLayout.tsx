@@ -2,7 +2,11 @@ import { useState, type ReactNode } from 'react';
 import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  Bell,
   BookHeart,
+  ChevronLeft,
+  ChevronRight,
+  Flame,
   Heart,
   Home,
   LogOut,
@@ -17,6 +21,7 @@ import {
 import { BrandLogo } from '../ui/BrandLogo';
 import { AmbientBackground } from '../ui/AmbientBackground';
 import { AishaAvatar } from '../ui/AishaAvatar';
+import { PageTransition } from '../ui/PageTransition';
 import { PLACEHOLDER_COMPANION } from '../../data/mockData';
 import { useAuth } from '../../context/AuthContext';
 
@@ -24,6 +29,8 @@ interface AppLayoutProps {
   children: ReactNode;
   title: string;
   subtitle?: string;
+  hideHeader?: boolean;
+  fullBleed?: boolean;
 }
 
 const navItems = [
@@ -37,8 +44,15 @@ const navItems = [
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
-export function AppLayout({ children, title, subtitle }: AppLayoutProps) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+export function AppLayout({
+  children,
+  title,
+  subtitle,
+  hideHeader = false,
+  fullBleed = false,
+}: AppLayoutProps) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { user, profile, signOut } = useAuth();
@@ -47,192 +61,287 @@ export function AppLayout({ children, title, subtitle }: AppLayoutProps) {
     profile?.username || user?.email?.split('@')[0] || 'Member';
   const displayEmail = profile?.email || user?.email || '';
 
+  const xpPercent = 81;
+
   const handleLogout = async () => {
     await signOut();
     navigate('/login', { replace: true });
   };
 
-  const renderSidebarContent = () => (
-    <div className="flex h-full flex-col justify-between p-4">
-      <div>
-        <div className="flex items-center justify-between px-2 pt-1 pb-6">
-          <BrandLogo to="/dashboard" showTagline />
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(false)}
-            aria-label="Close navigation"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-[#B8ADC9] hover:text-white lg:hidden"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+  const renderSidebarContent = (isMobile = false) => {
+    const isCollapsed = collapsed && !isMobile;
+    return (
+      <div className="relative flex h-full flex-col justify-between overflow-hidden p-3.5">
+        {/* Soft decorative wave at bottom of sidebar matching reference */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 260 120"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-32 w-full opacity-55"
+          preserveAspectRatio="none"
+        >
+          <path
+            d="M0,48 C65,12 125,88 195,42 C225,22 245,30 260,36 L260,120 L0,120 Z"
+            fill="#E9D5FF"
+          />
+          <path
+            d="M0,74 C70,40 135,98 205,64 C232,50 248,58 260,64 L260,120 L0,120 Z"
+            fill="#DDD6FE"
+          />
+        </svg>
 
-        {/* Companion mini card */}
-        <div className="mb-6 rounded-2xl border border-[#C084FC]/20 bg-gradient-to-br from-[#C084FC]/12 to-[#F472B6]/8 p-3.5">
-          <div className="flex items-center gap-3">
-            <AishaAvatar size="sm" showStatus />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-white">
-                {PLACEHOLDER_COMPANION.name}
-              </p>
-              <p className="truncate text-[11px] text-[#E9D5FF]/80">
-                {PLACEHOLDER_COMPANION.statusLabel}
-              </p>
-            </div>
-          </div>
-          <div className="mt-3 flex items-center justify-between text-[11px] text-[#B8ADC9]">
-            <span>Level {PLACEHOLDER_COMPANION.relationshipLevel}</span>
-            <span className="text-[#F472B6] font-medium">
-              {PLACEHOLDER_COMPANION.streakDays} day streak
-            </span>
-          </div>
-        </div>
-
-        <nav className="flex flex-col gap-1">
-          {navItems.map(({ to, label, icon: Icon }) => {
-            const isActive = location.pathname === to;
-            return (
-              <NavLink
-                key={to}
-                to={to}
-                onClick={() => setSidebarOpen(false)}
-                className={`group relative flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
-                  isActive
-                    ? 'text-white'
-                    : 'text-[#B8ADC9] hover:bg-white/[0.05] hover:text-white'
-                }`}
+        <div className="relative z-10">
+          <div className="flex items-center justify-between gap-2 px-1 pt-0.5 pb-4">
+            <BrandLogo to="/dashboard" showTagline collapsed={isCollapsed} />
+            {isMobile ? (
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close navigation"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#E9DDFC] bg-white text-[#756C88] hover:text-[#191329]"
               >
-                {isActive && (
-                  <motion.div
-                    layoutId="active-sidebar-pill"
-                    transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                    className="absolute inset-0 rounded-2xl border border-[#C084FC]/30 bg-gradient-to-r from-[#C084FC]/20 via-[#A855F7]/15 to-[#F472B6]/15 shadow-[0_0_24px_-6px_rgba(192,132,252,0.4)]"
-                  />
+                <X className="h-4 w-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setCollapsed((v) => !v)}
+                aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-xl border border-[#E9DDFC] bg-white/90 text-[#5E5470] shadow-xs transition-colors hover:border-[#C084FC] hover:text-[#9333EA] lg:inline-flex"
+              >
+                {isCollapsed ? (
+                  <ChevronRight className="h-4 w-4" />
+                ) : (
+                  <ChevronLeft className="h-4 w-4" />
                 )}
-                <Icon
-                  className={`relative z-10 h-[18px] w-[18px] transition-colors ${
-                    isActive
-                      ? 'text-[#F472B6]'
-                      : 'text-[#8C7EA6] group-hover:text-[#C084FC]'
-                  }`}
-                />
-                <span className="relative z-10">{label}</span>
-              </NavLink>
-            );
-          })}
-        </nav>
-      </div>
+              </button>
+            )}
+          </div>
 
-      {/* Bottom user footer */}
-      <div className="mt-6 border-t border-white/[0.07] pt-4">
-        <div className="flex items-center gap-3 rounded-2xl bg-white/[0.03] p-3">
-          {profile?.avatar_url ? (
-            <img
-              src={profile.avatar_url}
-              alt={displayName}
-              className="h-9 w-9 shrink-0 rounded-full border border-white/15 object-cover"
-            />
+          {/* Seorina Profile Card matching reference */}
+          {!isCollapsed ? (
+            <motion.div
+              whileHover={{ y: -2 }}
+              transition={{ duration: 0.2 }}
+              className="mb-4 rounded-2xl border border-[#E9DDFC] bg-white/92 p-3 shadow-[0_8px_24px_-14px_rgba(147,51,234,0.2)] transition-shadow hover:shadow-[0_12px_28px_-12px_rgba(147,51,234,0.28)]"
+            >
+              <div className="flex items-center gap-2.5">
+                <AishaAvatar size="md" showStatus statusLabel="Online" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold text-[#191329]">
+                    {PLACEHOLDER_COMPANION.name}{' '}
+                    <span aria-hidden="true">💜</span>
+                  </p>
+                  <p className="truncate text-[11px] font-medium text-[#756C88]">
+                    Level {PLACEHOLDER_COMPANION.relationshipLevel} • Bestie
+                  </p>
+                  <p className="text-[10px] font-semibold text-[#9333EA]">
+                    2,840 / 3,500 XP
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#EDE9FE]">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${xpPercent}%` }}
+                  transition={{ duration: 0.75, ease: 'easeOut' }}
+                  className="h-full rounded-full bg-gradient-to-r from-[#9333EA] via-[#A855F7] to-[#C084FC]"
+                />
+              </div>
+
+              <div className="mt-2.5 flex items-center justify-center gap-1.5 rounded-xl border border-amber-200/80 bg-gradient-to-r from-amber-50 via-orange-50 to-pink-50 py-1.5 text-[11px] font-semibold text-amber-700">
+                <Flame className="h-3.5 w-3.5 text-orange-500" />
+                {PLACEHOLDER_COMPANION.streakDays} Day Streak
+              </div>
+            </motion.div>
           ) : (
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-gradient-to-br from-[#C084FC]/30 to-[#F472B6]/30 text-sm font-bold text-white uppercase">
-              {displayName.charAt(0)}
+            <div className="mb-4 flex justify-center">
+              <AishaAvatar size="sm" showStatus statusLabel="Online" />
             </div>
           )}
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-white">
-              {displayName}
-            </p>
-            <p className="truncate text-[11px] text-[#8C7EA6]">
-              {displayEmail}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={handleLogout}
-            title="Log out"
-            aria-label="Log out"
-            className="rounded-xl p-1.5 text-[#8C7EA6] transition-colors hover:bg-rose-500/15 hover:text-rose-300"
+
+          <nav className="flex flex-col gap-0.5">
+            {navItems.map(({ to, label, icon: Icon }) => {
+              const isActive = location.pathname === to;
+              return (
+                <NavLink
+                  key={to}
+                  to={to}
+                  onClick={() => setMobileOpen(false)}
+                  title={isCollapsed ? label : undefined}
+                  className={`group relative flex items-center rounded-2xl text-[13.5px] font-semibold transition-all duration-200 ${
+                    isCollapsed ? 'justify-center p-2.5' : 'gap-3 px-3.5 py-2.5'
+                  } ${
+                    isActive
+                      ? 'text-[#581C87]'
+                      : 'text-[#3F3652] hover:bg-[#F0EAFF]/90 hover:text-[#6B21A8]'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.div
+                      layoutId="active-sidebar-pill"
+                      transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                      className="absolute inset-0 rounded-2xl bg-gradient-to-r from-[#E9D5FF] via-[#E4CCFF] to-[#F3E8FF] shadow-[0_4px_14px_-6px_rgba(147,51,234,0.35)] border border-[#D8B4FE]/60"
+                    />
+                  )}
+                  <Icon
+                    className={`relative z-10 h-[18px] w-[18px] shrink-0 transition-transform duration-200 group-hover:scale-110 ${
+                      isActive
+                        ? 'text-[#7E22CE]'
+                        : 'text-[#5E5470] group-hover:text-[#9333EA]'
+                    }`}
+                  />
+                  {!isCollapsed && (
+                    <span className="relative z-10 truncate">{label}</span>
+                  )}
+                </NavLink>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* User Footer */}
+        <div className="relative z-10 mt-4 pt-3">
+          <div
+            className={`flex items-center rounded-2xl border border-[#E9DDFC] bg-white/90 p-2.5 shadow-xs ${
+              isCollapsed ? 'flex-col gap-2' : 'gap-2.5'
+            }`}
           >
-            <LogOut className="h-4 w-4" />
-          </button>
+            {profile?.avatar_url ? (
+              <img
+                src={profile.avatar_url}
+                alt={displayName}
+                className="h-9 w-9 shrink-0 rounded-full border border-[#E9DDFC] object-cover"
+              />
+            ) : (
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F0EAFF] text-sm font-bold text-[#7E22CE] uppercase">
+                {displayName.charAt(0)}
+              </div>
+            )}
+            {!isCollapsed && (
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-bold text-[#191329]">
+                  {displayName}
+                </p>
+                <p className="flex items-center gap-1 truncate text-[10px] font-medium text-emerald-600">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  <span className="truncate text-[#756C88]">
+                    {displayEmail || 'Online'}
+                  </span>
+                </p>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Log out"
+              aria-label="Log out"
+              className="rounded-xl p-1.5 text-[#5E5470] transition-colors hover:bg-rose-50 hover:text-rose-600"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
-    <div className="relative min-h-screen w-full text-white">
+    <div className="relative min-h-screen w-full bg-[#F8F6FF] text-[#191329]">
       <AmbientBackground />
 
-      {/* Desktop Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-white/[0.07] bg-[#171024]/75 backdrop-blur-2xl lg:block">
-        {renderSidebarContent()}
+      {/* Desktop Fixed Sidebar */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-30 hidden border-r border-[#E9DDFC] bg-white/88 backdrop-blur-2xl transition-[width] duration-300 lg:block ${
+          collapsed ? 'w-20' : 'w-60'
+        }`}
+      >
+        {renderSidebarContent(false)}
       </aside>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Navigation Drawer */}
       <AnimatePresence>
-        {sidebarOpen && (
+        {mobileOpen && (
           <>
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setSidebarOpen(false)}
-              className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+              onClick={() => setMobileOpen(false)}
+              className="fixed inset-0 z-40 bg-[#191329]/25 backdrop-blur-sm lg:hidden"
             />
             <motion.aside
-              initial={{ x: -280 }}
+              initial={{ x: -290 }}
               animate={{ x: 0 }}
-              exit={{ x: -280 }}
+              exit={{ x: -290 }}
               transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-              className="fixed inset-y-0 left-0 z-50 w-72 border-r border-white/10 bg-[#171024]/95 backdrop-blur-2xl lg:hidden"
+              className="fixed inset-y-0 left-0 z-50 w-72 border-r border-[#E9DDFC] bg-white/98 backdrop-blur-2xl lg:hidden"
             >
-              {renderSidebarContent()}
+              {renderSidebarContent(true)}
             </motion.aside>
           </>
         )}
       </AnimatePresence>
 
-      {/* Main Content */}
-      <div className="relative z-10 flex min-h-screen flex-col lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-18 items-center justify-between gap-4 border-b border-white/[0.06] bg-[#0B0714]/65 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3 min-w-0">
-            <button
-              type="button"
-              onClick={() => setSidebarOpen(true)}
-              aria-label="Open navigation"
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white lg:hidden"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
-            <div className="min-w-0">
-              <h1 className="truncate text-lg font-bold tracking-tight text-white sm:text-xl">
-                {title}
-              </h1>
-              {subtitle && (
-                <p className="truncate text-xs text-[#B8ADC9] sm:text-sm">
-                  {subtitle}
-                </p>
-              )}
+      {/* Main Content Area */}
+      <div
+        className={`relative z-10 flex min-h-screen flex-col transition-[padding] duration-300 ${
+          collapsed ? 'lg:pl-20' : 'lg:pl-60'
+        }`}
+      >
+        {!hideHeader && (
+          <header className="sticky top-0 z-20 flex h-15 items-center justify-between gap-4 border-b border-[#E9DDFC]/80 bg-white/75 px-4 backdrop-blur-xl sm:px-6 lg:px-7">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileOpen(true)}
+                aria-label="Open navigation"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E9DDFC] bg-white text-[#191329] lg:hidden"
+              >
+                <Menu className="h-5 w-5" />
+              </button>
+              <div className="min-w-0">
+                <h1 className="truncate text-lg font-extrabold tracking-tight text-[#191329] leading-tight">
+                  {title}
+                </h1>
+                {subtitle && (
+                  <p className="truncate text-[11px] font-medium text-[#756C88]">
+                    {subtitle}
+                  </p>
+                )}
+              </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
-            <span className="hidden items-center gap-1.5 rounded-full border border-[#C084FC]/25 bg-[#C084FC]/10 px-3 py-1 text-xs font-medium text-[#E9D5FF] sm:inline-flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#F472B6]" />
-              Preview UI
-            </span>
-            <Link
-              to="/chat"
-              className="glow-button inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold text-white sm:px-4 sm:text-sm"
-            >
-              <MessageCircleHeart className="h-4 w-4" />
-              <span className="hidden sm:inline">Chat</span>
-            </Link>
-          </div>
-        </header>
+            <div className="flex items-center gap-2.5 shrink-0">
+              <Link
+                to="/settings"
+                aria-label="Notifications & greetings"
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E9DDFC] bg-white text-[#3F3652] transition-colors hover:border-[#C084FC] hover:text-[#9333EA]"
+              >
+                <Bell className="h-4 w-4" />
+                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#EC4899] ring-2 ring-white" />
+              </Link>
+              <Link
+                to="/chat"
+                className="glow-button inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white sm:text-sm"
+              >
+                <MessageCircleHeart className="h-4 w-4" />
+                <span className="hidden sm:inline">Chat</span>
+              </Link>
+            </div>
+          </header>
+        )}
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          {children}
+        <main
+          className={
+            fullBleed
+              ? 'flex-1 w-full p-0'
+              : 'mx-auto w-full max-w-[1460px] flex-1 px-4 py-4 sm:px-5 lg:px-6'
+          }
+        >
+          <PageTransition transitionKey={location.pathname}>
+            {children}
+          </PageTransition>
         </main>
       </div>
     </div>

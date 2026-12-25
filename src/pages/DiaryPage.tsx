@@ -163,7 +163,7 @@ export function DiaryPage() {
         )}
 
         {errorMsg && (
-          <div className="flex items-start gap-2.5 rounded-2xl border border-rose-500/35 bg-rose-500/12 px-4 py-3 text-xs text-rose-200">
+          <div className="flex items-start gap-2.5 rounded-2xl border border-rose-500/35 bg-rose-50 px-4 py-3 text-xs text-rose-700">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
@@ -172,18 +172,18 @@ export function DiaryPage() {
         <GlassCard className="p-4 sm:p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1 max-w-md">
-              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#8C7EA6]" />
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#756C88]" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search title, mood, text or tags..."
-                className="w-full rounded-2xl border border-white/10 bg-[#0B0714]/60 py-2.5 pr-4 pl-10 text-sm text-white placeholder-[#8C7EA6] outline-none focus:border-[#C084FC]/60"
+                className="w-full rounded-2xl border border-[#E9DDFC] bg-white/90 py-2.5 pr-4 pl-10 text-sm text-[#191329] placeholder-[#9B91AF] outline-none focus:border-[#C084FC]/60"
               />
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C084FC]/25 bg-[#C084FC]/10 px-3 py-1 text-[11px] font-medium text-[#E9D5FF]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C084FC]/25 bg-[#F0EAFF] px-3 py-1 text-[11px] font-medium text-[#6B21A8]">
                 <Lock className="h-3 w-3 text-[#F472B6]" />
                 Private · Only you
               </span>
@@ -200,17 +200,17 @@ export function DiaryPage() {
         </GlassCard>
 
         {loading ? (
-          <div className="flex items-center justify-center py-16 text-sm text-[#B8ADC9]">
+          <div className="flex items-center justify-center py-16 text-sm text-[#756C88]">
             <Loader2 className="mr-2 h-5 w-5 animate-spin text-[#C084FC]" />
             Loading your private diary...
           </div>
         ) : filtered.length === 0 ? (
           <GlassCard className="p-12 text-center">
             <BookHeart className="mx-auto h-10 w-10 text-[#F472B6]/60" />
-            <h3 className="mt-4 text-base font-semibold text-white">
+            <h3 className="mt-4 text-base font-semibold text-[#191329]">
               No diary entries found
             </h3>
-            <p className="mt-1 text-sm text-[#B8ADC9]">
+            <p className="mt-1 text-sm text-[#756C88]">
               Write your first private reflection tonight.
             </p>
           </GlassCard>
@@ -226,7 +226,7 @@ export function DiaryPage() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="text-xs font-medium text-[#8C7EA6]">
+                        <span className="text-xs font-medium text-[#756C88]">
                           {new Date(entry.created_at).toLocaleDateString('en-US', {
                             month: 'long',
                             day: 'numeric',
@@ -240,7 +240,7 @@ export function DiaryPage() {
                           {meta.label}
                         </span>
                       </div>
-                      <h3 className="mt-2.5 font-[var(--font-display)] text-xl font-semibold text-white">
+                      <h3 className="mt-2.5 font-[var(--font-display)] text-xl font-semibold text-[#191329]">
                         {entry.title}
                       </h3>
                     </div>
@@ -250,7 +250,7 @@ export function DiaryPage() {
                         type="button"
                         onClick={() => openEditModal(entry)}
                         title="Edit entry"
-                        className="rounded-xl p-2 text-[#8C7EA6] transition-colors hover:bg-white/10 hover:text-white"
+                        className="rounded-xl p-2 text-[#756C88] transition-colors hover:bg-white/10 hover:text-[#9333EA]"
                       >
                         <Pencil className="h-4 w-4" />
                       </button>
@@ -258,14 +258,14 @@ export function DiaryPage() {
                         type="button"
                         onClick={() => handleDelete(entry.id)}
                         title="Delete entry"
-                        className="rounded-xl p-2 text-[#8C7EA6] transition-colors hover:bg-rose-500/15 hover:text-rose-300"
+                        className="rounded-xl p-2 text-[#756C88] transition-colors hover:bg-rose-50 hover:text-rose-600"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
 
-                  <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-[#D8CBEB]">
+                  <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-[#4B425B]">
                     {entry.content}
                   </p>
 
@@ -273,7 +273,7 @@ export function DiaryPage() {
                     {entry.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-full border border-[#C084FC]/20 bg-[#C084FC]/10 px-2.5 py-0.5 text-[11px] text-[#E9D5FF]"
+                        className="rounded-full border border-[#C084FC]/20 bg-[#F0EAFF] px-2.5 py-0.5 text-[11px] text-[#6B21A8]"
                       >
                         #{tag}
                       </span>
@@ -294,7 +294,7 @@ export function DiaryPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setComposerOpen(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#191329]/25 p-4 backdrop-blur-sm"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.94, y: 12 }}
@@ -304,13 +304,13 @@ export function DiaryPage() {
               className="glass-strong w-full max-w-lg rounded-3xl p-6"
             >
               <div className="mb-5 flex items-center justify-between">
-                <h2 className="text-lg font-bold text-white">
+                <h2 className="text-lg font-bold text-[#191329]">
                   {editingEntry ? 'Edit Diary Entry' : 'New Diary Entry'}
                 </h2>
                 <button
                   type="button"
                   onClick={() => setComposerOpen(false)}
-                  className="rounded-xl p-1.5 text-[#8C7EA6] hover:bg-white/10 hover:text-white"
+                  className="rounded-xl p-1.5 text-[#756C88] hover:bg-white/10 hover:text-[#9333EA]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -318,7 +318,7 @@ export function DiaryPage() {
 
               <form onSubmit={handleSave} className="space-y-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#E9D5FF]">
+                  <label className="mb-1.5 block text-xs font-medium text-[#6B21A8]">
                     Title
                   </label>
                   <input
@@ -327,12 +327,12 @@ export function DiaryPage() {
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="Tonight’s headline..."
-                    className="w-full rounded-2xl border border-white/10 bg-[#0B0714]/70 px-4 py-2.5 text-sm text-white placeholder-[#8C7EA6] outline-none focus:border-[#C084FC]/60"
+                    className="w-full rounded-2xl border border-[#E9DDFC] bg-white/90 px-4 py-2.5 text-sm text-[#191329] placeholder-[#9B91AF] outline-none focus:border-[#C084FC]/60"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#E9D5FF]">
+                  <label className="mb-1.5 block text-xs font-medium text-[#6B21A8]">
                     Mood
                   </label>
                   <div className="flex flex-wrap gap-1.5">
@@ -346,8 +346,8 @@ export function DiaryPage() {
                           onClick={() => setMood(m)}
                           className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition-all ${
                             active
-                              ? 'border-[#F472B6]/55 bg-[#F472B6]/20 text-white'
-                              : 'border-white/10 bg-white/[0.04] text-[#B8ADC9]'
+                              ? 'border-[#F472B6]/55 bg-[#FCE7F3] text-[#191329]'
+                              : 'border-[#E9DDFC] bg-[#F8F6FF] text-[#756C88]'
                           }`}
                         >
                           <span>{meta.emoji}</span>
@@ -359,7 +359,7 @@ export function DiaryPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#E9D5FF]">
+                  <label className="mb-1.5 block text-xs font-medium text-[#6B21A8]">
                     Reflection
                   </label>
                   <textarea
@@ -368,12 +368,12 @@ export function DiaryPage() {
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
                     placeholder="How did today really feel?"
-                    className="w-full rounded-2xl border border-white/10 bg-[#0B0714]/70 px-4 py-3 text-sm text-white placeholder-[#8C7EA6] outline-none focus:border-[#C084FC]/60"
+                    className="w-full rounded-2xl border border-[#E9DDFC] bg-white/90 px-4 py-3 text-sm text-[#191329] placeholder-[#9B91AF] outline-none focus:border-[#C084FC]/60"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#E9D5FF]">
+                  <label className="mb-1.5 block text-xs font-medium text-[#6B21A8]">
                     Tags (comma separated)
                   </label>
                   <input
@@ -381,7 +381,7 @@ export function DiaryPage() {
                     value={tagsInput}
                     onChange={(e) => setTagsInput(e.target.value)}
                     placeholder="evening, gratitude, music"
-                    className="w-full rounded-2xl border border-white/10 bg-[#0B0714]/70 px-4 py-2.5 text-sm text-white placeholder-[#8C7EA6] outline-none focus:border-[#C084FC]/60"
+                    className="w-full rounded-2xl border border-[#E9DDFC] bg-white/90 px-4 py-2.5 text-sm text-[#191329] placeholder-[#9B91AF] outline-none focus:border-[#C084FC]/60"
                   />
                 </div>
 
@@ -389,7 +389,7 @@ export function DiaryPage() {
                   <button
                     type="button"
                     onClick={() => setComposerOpen(false)}
-                    className="rounded-full px-4 py-2 text-xs font-medium text-[#B8ADC9] hover:text-white"
+                    className="rounded-full px-4 py-2 text-xs font-medium text-[#756C88] hover:text-[#9333EA]"
                   >
                     Cancel
                   </button>

@@ -18,10 +18,10 @@ export function GoogleButton({
       type="button"
       onClick={onClick}
       disabled={disabled || loading}
-      className="inline-flex w-full items-center justify-center gap-3 rounded-2xl border border-white/15 bg-white/[0.06] px-5 py-3 text-sm font-medium text-white backdrop-blur-md transition-all hover:border-[#C084FC]/40 hover:bg-white/[0.11] disabled:cursor-not-allowed disabled:opacity-50"
+      className="inline-flex w-full items-center justify-center gap-3 rounded-2xl border border-[#E9DDFC] bg-white/90 px-5 py-3 text-sm font-medium text-[#191329] backdrop-blur-md transition-all hover:border-[#C084FC]/40 hover:bg-[#F0EAFF] disabled:cursor-not-allowed disabled:opacity-50"
     >
       {loading ? (
-        <Loader2 className="h-4 w-4 animate-spin text-[#E9D5FF]" />
+        <Loader2 className="h-4 w-4 animate-spin text-[#6B21A8]" />
       ) : (
         <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
           <path

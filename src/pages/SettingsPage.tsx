@@ -57,7 +57,7 @@ function Toggle({
       className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${
         enabled
           ? 'border-[#F472B6]/50 bg-gradient-to-r from-[#C084FC] to-[#F472B6]'
-          : 'border-white/15 bg-white/10'
+          : 'border-[#E9DDFC] bg-white/10'
       }`}
     >
       <span
@@ -264,12 +264,12 @@ export function SettingsPage() {
           <div className="mb-5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <User className="h-4 w-4 text-[#F472B6]" />
-              <h2 className="text-base font-semibold text-white">Profile Details</h2>
+              <h2 className="text-base font-semibold text-[#191329]">Profile Details</h2>
             </div>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-3.5 py-1.5 text-xs font-medium text-[#E9D5FF] transition-colors hover:border-rose-500/40 hover:bg-rose-500/15 hover:text-rose-200"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#E9DDFC] bg-[#F8F6FF] px-3.5 py-1.5 text-xs font-medium text-[#6B21A8] transition-colors hover:border-rose-500/40 hover:bg-rose-50 hover:text-rose-700"
             >
               <LogOut className="h-3.5 w-3.5" />
               Log out
@@ -277,14 +277,14 @@ export function SettingsPage() {
           </div>
 
           {errorMsg && (
-            <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-rose-500/35 bg-rose-500/12 px-4 py-3 text-xs text-rose-200">
+            <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-rose-500/35 bg-rose-50 px-4 py-3 text-xs text-rose-700">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
           )}
 
           {savedMsg && (
-            <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-emerald-500/35 bg-emerald-500/12 px-4 py-3 text-xs text-emerald-200">
+            <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-emerald-500/35 bg-emerald-50 px-4 py-3 text-xs text-emerald-700">
               <Check className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{savedMsg}</span>
             </div>
@@ -299,16 +299,16 @@ export function SettingsPage() {
                   className="h-14 w-14 rounded-full border border-[#C084FC]/40 object-cover"
                 />
               ) : (
-                <div className="flex h-14 w-14 items-center justify-center rounded-full border border-white/15 bg-gradient-to-br from-[#C084FC]/30 to-[#F472B6]/30 text-lg font-bold text-white uppercase">
+                <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#E9DDFC] bg-gradient-to-br from-[#C084FC]/30 to-[#F472B6]/30 text-lg font-bold text-white uppercase">
                   {(username || user?.email || 'U').charAt(0)}
                 </div>
               )}
-              <div className="flex-1 min-w-0 text-xs text-[#B8ADC9]">
-                <p className="font-semibold text-white">
+              <div className="flex-1 min-w-0 text-xs text-[#756C88]">
+                <p className="font-semibold text-[#191329]">
                   {profile?.email || user?.email}
                 </p>
                 {profile?.created_at && (
-                  <p className="mt-0.5 text-[#8C7EA6]">
+                  <p className="mt-0.5 text-[#756C88]">
                     Member since{' '}
                     {new Date(profile.created_at).toLocaleDateString('en-US', {
                       month: 'short',
@@ -328,7 +328,7 @@ export function SettingsPage() {
                 type="button"
                 disabled={uploadingAvatar}
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#C084FC]/35 bg-[#C084FC]/15 px-3.5 py-2 text-xs font-medium text-[#E9D5FF] transition-colors hover:bg-[#C084FC]/25 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#C084FC]/35 bg-[#F0EAFF] px-3.5 py-2 text-xs font-medium text-[#6B21A8] transition-colors hover:bg-[#C084FC]/25 disabled:opacity-60"
               >
                 {uploadingAvatar ? (
                   <>
@@ -346,7 +346,7 @@ export function SettingsPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#E9D5FF]">
+                <label className="mb-1.5 block text-xs font-medium text-[#6B21A8]">
                   Username
                 </label>
                 <input
@@ -354,24 +354,24 @@ export function SettingsPage() {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Your display name"
-                  className="w-full rounded-2xl border border-white/10 bg-[#0B0714]/60 px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]/60"
+                  className="w-full rounded-2xl border border-[#E9DDFC] bg-white/90 px-4 py-2.5 text-sm text-[#191329] outline-none focus:border-[#C084FC]/60"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#E9D5FF]">
+                <label className="mb-1.5 block text-xs font-medium text-[#6B21A8]">
                   Email (read-only)
                 </label>
                 <input
                   type="email"
                   disabled
                   value={profile?.email || user?.email || ''}
-                  className="w-full cursor-not-allowed rounded-2xl border border-white/[0.06] bg-[#0B0714]/35 px-4 py-2.5 text-sm text-[#9E90B8] outline-none"
+                  className="w-full cursor-not-allowed rounded-2xl border border-[#E9DDFC] bg-[#F0EAFF]/60 px-4 py-2.5 text-sm text-[#756C88] outline-none"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="mb-1.5 block text-xs font-medium text-[#E9D5FF]">
+                <label className="mb-1.5 block text-xs font-medium text-[#6B21A8]">
                   Avatar URL
                 </label>
                 <input
@@ -379,7 +379,7 @@ export function SettingsPage() {
                   value={avatarUrl}
                   onChange={(e) => setAvatarUrl(e.target.value)}
                   placeholder="https://example.com/your-avatar.jpg"
-                  className="w-full rounded-2xl border border-white/10 bg-[#0B0714]/60 px-4 py-2.5 text-sm text-white placeholder-[#8C7EA6] outline-none focus:border-[#C084FC]/60"
+                  className="w-full rounded-2xl border border-[#E9DDFC] bg-white/90 px-4 py-2.5 text-sm text-[#191329] placeholder-[#9B91AF] outline-none focus:border-[#C084FC]/60"
                 />
               </div>
             </div>
@@ -409,28 +409,28 @@ export function SettingsPage() {
             <div className="flex items-center gap-2.5">
               <Bell className="h-4 w-4 text-[#F472B6]" />
               <div>
-                <h2 className="text-base font-semibold text-white">
+                <h2 className="text-base font-semibold text-[#191329]">
                   Daily Greetings & Notifications
                 </h2>
-                <p className="text-[11px] text-[#8C7EA6]">
+                <p className="text-[11px] text-[#756C88]">
                   Strictly opt-in — Seorina never sends unsolicited notifications.
                 </p>
               </div>
             </div>
 
             {notifPermission === 'granted' ? (
-              <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 text-[11px] font-medium text-emerald-200">
+              <span className="rounded-full border border-emerald-400/35 bg-emerald-50 px-3 py-1 text-[11px] font-medium text-emerald-700">
                 Permission Granted
               </span>
             ) : notifPermission === 'unsupported' ? (
-              <span className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-[11px] text-[#9E90B8]">
+              <span className="rounded-full border border-[#E9DDFC] bg-[#F8F6FF] px-3 py-1 text-[11px] text-[#756C88]">
                 Not Supported
               </span>
             ) : (
               <button
                 type="button"
                 onClick={handleRequestNotifications}
-                className="rounded-full border border-[#C084FC]/35 bg-[#C084FC]/15 px-3.5 py-1.5 text-xs font-medium text-[#E9D5FF] hover:bg-[#C084FC]/25"
+                className="rounded-full border border-[#C084FC]/35 bg-[#F0EAFF] px-3.5 py-1.5 text-xs font-medium text-[#6B21A8] hover:bg-[#C084FC]/25"
               >
                 {notifPermission === 'denied' ? 'Blocked in Browser' : 'Allow Notifications'}
               </button>
@@ -439,7 +439,7 @@ export function SettingsPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#E9D5FF]">
+              <label className="mb-1.5 block text-xs font-medium text-[#6B21A8]">
                 Greeting Frequency
               </label>
               <select
@@ -450,7 +450,7 @@ export function SettingsPage() {
                     greeting_frequency: e.target.value as GreetingFrequency,
                   }))
                 }
-                className="w-full rounded-2xl border border-white/10 bg-[#171024] px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]/60"
+                className="w-full rounded-2xl border border-[#E9DDFC] bg-white px-4 py-2.5 text-sm text-[#191329] outline-none focus:border-[#C084FC]/60"
               >
                 <option value="off">Off (in-app only)</option>
                 <option value="daily">Daily</option>
@@ -460,7 +460,7 @@ export function SettingsPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-[#E9D5FF]">
+              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-[#6B21A8]">
                 <Cake className="h-3.5 w-3.5 text-[#F472B6]" />
                 Your Birthday (optional reminder)
               </label>
@@ -473,12 +473,12 @@ export function SettingsPage() {
                     birthday_date: e.target.value || null,
                   }))
                 }
-                className="w-full rounded-2xl border border-white/10 bg-[#0B0714]/60 px-4 py-2.5 text-sm text-white outline-none focus:border-[#C084FC]/60"
+                className="w-full rounded-2xl border border-[#E9DDFC] bg-white/90 px-4 py-2.5 text-sm text-[#191329] outline-none focus:border-[#C084FC]/60"
               />
             </div>
           </div>
 
-          <div className="space-y-3 border-t border-white/[0.06] pt-4">
+          <div className="space-y-3 border-t border-[#E9DDFC] pt-4">
             {[
               {
                 key: 'morning_greeting_enabled' as const,
@@ -503,7 +503,7 @@ export function SettingsPage() {
             ].map((item) => (
               <div
                 key={item.key}
-                className="flex items-center justify-between gap-4 text-sm text-[#E9D5FF]"
+                className="flex items-center justify-between gap-4 text-sm text-[#6B21A8]"
               >
                 <span>{item.title}</span>
                 <Toggle
@@ -524,27 +524,27 @@ export function SettingsPage() {
         <GlassCard className="space-y-5 p-6">
           <div className="flex items-center gap-2.5">
             <Moon className="h-4 w-4 text-[#C084FC]" />
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-[#191329]">
               Appearance & Experience
             </h2>
           </div>
 
-          <div className="flex items-center justify-between gap-4 border-b border-white/[0.06] pb-4">
+          <div className="flex items-center justify-between gap-4 border-b border-[#E9DDFC] pb-4">
             <div>
-              <p className="text-sm font-medium text-white">Dark Glass Theme</p>
-              <p className="text-xs text-[#8C7EA6]">
+              <p className="text-sm font-medium text-[#191329]">Dark Glass Theme</p>
+              <p className="text-xs text-[#756C88]">
                 Default romantic violet palette (#0B0714).
               </p>
             </div>
-            <span className="rounded-full border border-[#C084FC]/30 bg-[#C084FC]/15 px-3 py-1 text-xs font-medium text-[#E9D5FF]">
+            <span className="rounded-full border border-[#C084FC]/30 bg-[#F0EAFF] px-3 py-1 text-xs font-medium text-[#6B21A8]">
               Default
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-4 border-b border-white/[0.06] pb-4">
+          <div className="flex items-center justify-between gap-4 border-b border-[#E9DDFC] pb-4">
             <div>
-              <p className="text-sm font-medium text-white">Ambient Glow Effects</p>
-              <p className="text-xs text-[#8C7EA6]">
+              <p className="text-sm font-medium text-[#191329]">Ambient Glow Effects</p>
+              <p className="text-xs text-[#756C88]">
                 Soft pink-purple radial halos behind cards and avatars.
               </p>
             </div>
@@ -556,12 +556,12 @@ export function SettingsPage() {
             />
           </div>
 
-          <div className="flex items-center justify-between gap-4 border-b border-white/[0.06] pb-4">
+          <div className="flex items-center justify-between gap-4 border-b border-[#E9DDFC] pb-4">
             <div className="flex items-start gap-2.5">
               <Bell className="mt-0.5 h-4 w-4 text-[#F472B6]" />
               <div>
-                <p className="text-sm font-medium text-white">Evening Check-In Reminder</p>
-                <p className="text-xs text-[#8C7EA6]">
+                <p className="text-sm font-medium text-[#191329]">Evening Check-In Reminder</p>
+                <p className="text-xs text-[#756C88]">
                   Preference flag for future notification integration.
                 </p>
               </div>
@@ -576,8 +576,8 @@ export function SettingsPage() {
 
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-white">Subtle Sound Effects</p>
-              <p className="text-xs text-[#8C7EA6]">
+              <p className="text-sm font-medium text-[#191329]">Subtle Sound Effects</p>
+              <p className="text-xs text-[#756C88]">
                 Preference toggle reserved for future audio feedback.
               </p>
             </div>
@@ -594,9 +594,9 @@ export function SettingsPage() {
         <GlassCard className="p-6">
           <div className="mb-3 flex items-center gap-2.5">
             <Shield className="h-4 w-4 text-[#E879F9]" />
-            <h2 className="text-base font-semibold text-white">Privacy & Local Data</h2>
+            <h2 className="text-base font-semibold text-[#191329]">Privacy & Local Data</h2>
           </div>
-          <p className="text-xs leading-relaxed text-[#B8ADC9]">
+          <p className="text-xs leading-relaxed text-[#756C88]">
             Your profile row is protected by Supabase Row Level Security so only your
             authenticated account can read or update it. Preview diary and memory drafts
             stay in your browser’s localStorage.
@@ -606,7 +606,7 @@ export function SettingsPage() {
             <button
               type="button"
               onClick={handleClearLocalData}
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-5 py-2.5 text-xs font-semibold text-[#E9D5FF] transition-colors hover:bg-white/[0.1]"
+              className="inline-flex items-center gap-2 rounded-full border border-[#E9DDFC] bg-[#F8F6FF] px-5 py-2.5 text-xs font-semibold text-[#6B21A8] transition-colors hover:bg-[#F0EAFF]"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Reset Local Preview Data
@@ -618,13 +618,13 @@ export function SettingsPage() {
                 setDeleteError(null);
                 setDeleteModalOpen(true);
               }}
-              className="inline-flex items-center gap-2 rounded-full border border-rose-500/40 bg-rose-500/15 px-5 py-2.5 text-xs font-semibold text-rose-200 transition-colors hover:bg-rose-500/25"
+              className="inline-flex items-center gap-2 rounded-full border border-rose-500/40 bg-rose-50 px-5 py-2.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-500/25"
             >
               <AlertTriangle className="h-3.5 w-3.5" />
               Delete Account
             </button>
             {cleared && (
-              <span className="text-xs text-[#E9D5FF]">
+              <span className="text-xs text-[#6B21A8]">
                 Local preview storage cleared.
               </span>
             )}
@@ -640,7 +640,7 @@ export function SettingsPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setDeleteModalOpen(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#191329]/30 p-4 backdrop-blur-sm"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.94, y: 12 }}
@@ -650,42 +650,42 @@ export function SettingsPage() {
               className="glass-strong w-full max-w-md rounded-3xl border border-rose-500/30 p-6"
             >
               <div className="mb-4 flex items-center justify-between">
-                <div className="flex items-center gap-2 text-rose-300">
+                <div className="flex items-center gap-2 text-rose-600">
                   <AlertTriangle className="h-5 w-5" />
-                  <h2 className="text-lg font-bold text-white">Delete Account</h2>
+                  <h2 className="text-lg font-bold text-[#191329]">Delete Account</h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => setDeleteModalOpen(false)}
-                  className="rounded-xl p-1.5 text-[#8C7EA6] hover:bg-white/10 hover:text-white"
+                  className="rounded-xl p-1.5 text-[#756C88] hover:bg-white/10 hover:text-[#9333EA]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <p className="text-xs leading-relaxed text-[#D8CBEB]">
+              <p className="text-xs leading-relaxed text-[#4B425B]">
                 This permanently deletes your Seorina AI account and cascades removal of
                 your profile, conversations, messages, memories, mood history, diary
                 entries, call history, and activity history. This action cannot be undone.
               </p>
 
               {deleteError && (
-                <div className="mt-4 flex items-start gap-2 rounded-2xl border border-rose-500/35 bg-rose-500/12 px-3.5 py-2.5 text-xs text-rose-200">
+                <div className="mt-4 flex items-start gap-2 rounded-2xl border border-rose-500/35 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{deleteError}</span>
                 </div>
               )}
 
               <div className="mt-4">
-                <label className="mb-1.5 block text-xs font-medium text-[#E9D5FF]">
-                  Type <span className="font-bold text-rose-300">DELETE</span> to confirm
+                <label className="mb-1.5 block text-xs font-medium text-[#6B21A8]">
+                  Type <span className="font-bold text-rose-600">DELETE</span> to confirm
                 </label>
                 <input
                   type="text"
                   value={deleteConfirmText}
                   onChange={(e) => setDeleteConfirmText(e.target.value)}
                   placeholder="DELETE"
-                  className="w-full rounded-2xl border border-white/15 bg-[#0B0714]/70 px-4 py-2.5 text-sm text-white outline-none focus:border-rose-400/60"
+                  className="w-full rounded-2xl border border-[#E9DDFC] bg-white/90 px-4 py-2.5 text-sm text-[#191329] outline-none focus:border-rose-400/60"
                 />
               </div>
 
@@ -693,7 +693,7 @@ export function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => setDeleteModalOpen(false)}
-                  className="rounded-full px-4 py-2 text-xs font-medium text-[#B8ADC9] hover:text-white"
+                  className="rounded-full px-4 py-2 text-xs font-medium text-[#756C88] hover:text-[#9333EA]"
                 >
                   Cancel
                 </button>

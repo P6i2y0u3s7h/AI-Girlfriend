@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { motion, type TargetAndTransition } from 'framer-motion';
+import { AnimatePresence, motion, type TargetAndTransition } from 'framer-motion';
 import { Heart, Sparkles } from 'lucide-react';
 import type { EmotionalMood } from '../../services/moodService';
 
@@ -17,6 +17,7 @@ interface AishaAvatarProps {
   size?: 'sm' | 'md' | 'lg' | 'xl' | 'hero';
   state?: AvatarState;
   mood?: EmotionalMood;
+  speechEnergy?: number;
   pulse?: boolean;
   showStatus?: boolean;
   statusLabel?: string;
@@ -110,6 +111,7 @@ export function AishaAvatar({
   size = 'md',
   state,
   mood,
+  speechEnergy = 0,
   pulse = false,
   showStatus = false,
   statusLabel,
@@ -212,19 +214,26 @@ export function AishaAvatar({
   return (
     <div className={`relative inline-flex flex-col items-center shrink-0 ${className}`}>
       <div className="relative inline-flex items-center justify-center">
-        {/* Ambient breathing halo glow */}
+        {/* Ambient breathing halo glow (synced with speechEnergy when speaking) */}
         {isLarge && (
           <motion.div
             aria-hidden="true"
-            animate={{
-              opacity: effectiveState === 'talking' ? [0.55, 0.95, 0.55] : [0.3, 0.58, 0.3],
-              scale: effectiveState === 'talking' ? [0.98, 1.16, 0.98] : [0.96, 1.06, 0.96],
-            }}
-            transition={{
-              duration: effectiveState === 'talking' ? 1.3 : 3.6,
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
+            animate={
+              effectiveState === 'talking'
+                ? {
+                    opacity: 0.45 + Math.min(1, speechEnergy) * 0.45,
+                    scale: 1 + Math.min(1, speechEnergy) * 0.14,
+                  }
+                : {
+                    opacity: [0.3, 0.56, 0.3],
+                    scale: [0.97, 1.05, 0.97],
+                  }
+            }
+            transition={
+              effectiveState === 'talking'
+                ? { duration: 0.16, ease: 'easeOut' }
+                : { duration: 3.6, repeat: Infinity, ease: 'easeInOut' }
+            }
             className="pointer-events-none absolute -inset-4 rounded-full blur-2xl"
             style={{ backgroundColor: meta.glow }}
           />
@@ -278,7 +287,7 @@ export function AishaAvatar({
             boxShadow: `0 0 ${effectiveState === 'talking' ? '56px' : '32px'} ${meta.glow}`,
           }}
         >
-          <div className="relative h-full w-full overflow-hidden rounded-full bg-[#171024]">
+          <div className="relative h-full w-full overflow-hidden rounded-full bg-white">
             {!imgError ? (
               <img
                 src="/seorina-avatar.jpg"
@@ -345,41 +354,55 @@ export function AishaAvatar({
           </>
         )}
 
-        {/* Thinking indicator dots orbiting subtly */}
-        {isLarge && effectiveState === 'thinking' && (
-          <motion.div
-            aria-hidden="true"
-            animate={{ y: [0, -4, 0] }}
-            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-            className="pointer-events-none absolute -top-1 right-0 flex items-center gap-1 rounded-full border border-white/15 bg-[#171024]/90 px-2 py-1 shadow-lg"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-[#C084FC] animate-bounce [animation-delay:-0.2s]" />
-            <span className="h-1.5 w-1.5 rounded-full bg-[#E879F9] animate-bounce [animation-delay:-0.1s]" />
-            <span className="h-1.5 w-1.5 rounded-full bg-[#F472B6] animate-bounce" />
-          </motion.div>
-        )}
+        {/* Thinking indicator dots with smooth enter/exit */}
+        <AnimatePresence>
+          {isLarge && effectiveState === 'thinking' && (
+            <motion.div
+              key="thinking-bubble"
+              aria-hidden="true"
+              initial={{ opacity: 0, scale: 0.8, y: 4 }}
+              animate={{ opacity: 1, scale: 1, y: [0, -3, 0] }}
+              exit={{ opacity: 0, scale: 0.8 }}
+              transition={{ duration: 0.25 }}
+              className="pointer-events-none absolute -top-1 right-0 flex items-center gap-1 rounded-full border border-[#E9DDFC] bg-white/95 px-2.5 py-1.5 shadow-md"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-[#9333EA] animate-bounce [animation-delay:-0.2s]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#C084FC] animate-bounce [animation-delay:-0.1s]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#EC4899] animate-bounce" />
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Online status indicator */}
         {showStatus && !isLarge && (
           <span
             title={statusLabel || 'Online'}
-            className={`absolute ${s.dot} rounded-full border-2 border-[#0B0714] bg-emerald-400`}
+            className={`absolute ${s.dot} rounded-full border-2 border-white bg-emerald-500`}
           />
         )}
 
         {showStatus && isLarge && (
-          <div className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-[#0B0714]/90 px-3 py-1 text-[11px] font-semibold text-emerald-300 shadow-lg backdrop-blur-md">
-            <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+          <div className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-white/95 px-3 py-1 text-[11px] font-semibold text-emerald-700 shadow-sm backdrop-blur-md">
+            <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]" />
             {statusLabel || 'Online'}
           </div>
         )}
       </div>
 
       {showStateBadge && (
-        <span className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-[11px] font-medium text-[#E9D5FF] backdrop-blur-md">
-          <span>{meta.emoji}</span>
-          {statusLabel || meta.label}
-        </span>
+        <AnimatePresence mode="wait">
+          <motion.span
+            key={statusLabel || meta.label}
+            initial={{ opacity: 0, y: 3 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -3 }}
+            transition={{ duration: 0.2 }}
+            className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-[#E9DDFC] bg-white/90 px-3 py-1 text-[11px] font-semibold text-[#7E22CE] shadow-sm backdrop-blur-md"
+          >
+            <span>{meta.emoji}</span>
+            {statusLabel || meta.label}
+          </motion.span>
+        </AnimatePresence>
       )}
     </div>
   );

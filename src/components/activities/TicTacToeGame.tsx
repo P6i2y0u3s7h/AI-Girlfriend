@@ -76,7 +76,7 @@ export function TicTacToeGame({
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <p className="text-xs text-[#E9D5FF]">
+      <p className="text-xs text-[#6B21A8]">
         {winner === 'X'
           ? 'You won! 🎉'
           : winner === 'O'
@@ -92,7 +92,7 @@ export function TicTacToeGame({
             key={idx}
             type="button"
             onClick={() => handleMove(idx)}
-            className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.05] text-2xl font-bold transition-all hover:border-[#C084FC]/50 hover:bg-white/[0.1] sm:h-18 sm:w-18"
+            className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#E9DDFC] bg-[#F8F6FF] text-2xl font-bold transition-all hover:border-[#C084FC]/50 hover:bg-[#F0EAFF] sm:h-18 sm:w-18"
           >
             <span
               className={
@@ -108,7 +108,7 @@ export function TicTacToeGame({
       <button
         type="button"
         onClick={reset}
-        className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.05] px-4 py-1.5 text-xs font-medium text-[#E9D5FF] hover:bg-white/[0.1]"
+        className="inline-flex items-center gap-1.5 rounded-full border border-[#E9DDFC] bg-[#F8F6FF] px-4 py-1.5 text-xs font-medium text-[#6B21A8] hover:bg-[#F0EAFF]"
       >
         <RotateCcw className="h-3.5 w-3.5" />
         Restart Board

@@ -1,10 +1,5 @@
 import { motion } from 'framer-motion';
-import {
-  EMOTIONAL_MOODS,
-  isEmotionalMood,
-  MOOD_META,
-  type EmotionalMood,
-} from '../../services/moodService';
+import { isEmotionalMood, type EmotionalMood } from '../../services/moodService';
 import type { MoodHistoryRow } from '../../types/database';
 
 interface MoodHistoryChartProps {
@@ -12,100 +7,165 @@ interface MoodHistoryChartProps {
   enabled: boolean;
 }
 
+const MOOD_SCORE: Record<EmotionalMood, number> = {
+  excited: 5,
+  happy: 5,
+  romantic: 4.5,
+  neutral: 3,
+  bored: 2.5,
+  lonely: 2,
+  stressed: 1.8,
+  sad: 1.5,
+  angry: 1.2,
+};
+
+/**
+ * Clean 7-day purple SVG line chart for the Minimal White & Lavender Dashboard.
+ * Uses real Supabase mood_history rows with an empty state when no data exists.
+ */
 export function MoodHistoryChart({ entries, enabled }: MoodHistoryChartProps) {
   if (!enabled) {
     return (
-      <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-6 text-center text-xs text-[#9E90B8]">
-        Mood tracking is currently disabled. Enable it anytime to see your emotional
-        timeline.
+      <div className="rounded-2xl border border-[#E9DDFC] bg-[#F8F6FF] px-4 py-6 text-center text-xs text-[#756C88]">
+        Mood tracking is paused. Enable it anytime to see your 7-day timeline.
       </div>
     );
   }
 
-  if (entries.length === 0) {
+  // Build last 7 calendar days
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - (6 - i));
+    return d;
+  });
+
+  const dayPoints = days.map((date) => {
+    const matches = entries.filter((row) => {
+      const rDate = new Date(row.created_at);
+      return (
+        rDate.getFullYear() === date.getFullYear() &&
+        rDate.getMonth() === date.getMonth() &&
+        rDate.getDate() === date.getDate()
+      );
+    });
+
+    if (matches.length === 0) {
+      return {
+        label: date.toLocaleDateString('en-US', { weekday: 'short' }),
+        score: null as number | null,
+      };
+    }
+
+    const avg =
+      matches.reduce((sum, row) => {
+        const key: EmotionalMood = isEmotionalMood(row.mood) ? row.mood : 'neutral';
+        return sum + MOOD_SCORE[key];
+      }, 0) / matches.length;
+
+    return {
+      label: date.toLocaleDateString('en-US', { weekday: 'short' }),
+      score: avg,
+    };
+  });
+
+  const validPoints = dayPoints
+    .map((pt, idx) => ({ ...pt, idx }))
+    .filter((pt): pt is { label: string; score: number; idx: number } => pt.score !== null);
+
+  if (validPoints.length === 0) {
     return (
-      <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-6 text-center text-xs text-[#9E90B8]">
-        No mood history logged yet. Start chatting with Seorina to build your mood chart.
+      <div className="rounded-2xl border border-dashed border-[#D8B4FE] bg-[#F8F6FF] px-4 py-7 text-center">
+        <p className="text-xs font-medium text-[#191329]">No mood data yet</p>
+        <p className="mt-1 text-[11px] text-[#756C88]">
+          Pick today’s mood above or chat with Seorina to start your 7-day chart.
+        </p>
       </div>
     );
   }
 
-  // Count distribution across the 9 mood categories
-  const counts: Record<EmotionalMood, number> = {
-    happy: 0,
-    sad: 0,
-    lonely: 0,
-    angry: 0,
-    excited: 0,
-    bored: 0,
-    stressed: 0,
-    romantic: 0,
-    neutral: 0,
-  };
+  const width = 320;
+  const height = 110;
+  const padX = 18;
+  const padY = 16;
 
-  for (const row of entries) {
-    const key: EmotionalMood = isEmotionalMood(row.mood) ? row.mood : 'neutral';
-    counts[key] += 1;
-  }
+  const toX = (idx: number) => padX + (idx / 6) * (width - padX * 2);
+  const toY = (score: number) =>
+    height - padY - ((score - 1) / 4) * (height - padY * 2);
 
-  const maxCount = Math.max(1, ...Object.values(counts));
-  const activeMoods = EMOTIONAL_MOODS.filter((m) => counts[m] > 0);
-  const recentDots = entries.slice(0, 12).reverse();
+  const linePath = validPoints
+    .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${toX(pt.idx)} ${toY(pt.score)}`)
+    .join(' ');
+
+  const areaPath =
+    validPoints.length > 1
+      ? `${linePath} L ${toX(validPoints[validPoints.length - 1].idx)} ${height - padY} L ${toX(validPoints[0].idx)} ${height - padY} Z`
+      : '';
 
   return (
-    <div className="space-y-4">
-      {/* Recent Timeline Dots */}
-      <div>
-        <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[#8C7EA6]">
-          Recent Timeline ({recentDots.length})
-        </p>
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-          {recentDots.map((row) => {
-            const m: EmotionalMood = isEmotionalMood(row.mood) ? row.mood : 'neutral';
-            const meta = MOOD_META[m];
-            return (
-              <div
-                key={row.id}
-                title={`${meta.label} · ${new Date(row.created_at).toLocaleString()}`}
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-sm"
-                style={{ boxShadow: `0 0 10px ${meta.barColor}33` }}
-              >
-                {meta.emoji}
-              </div>
-            );
-          })}
-        </div>
-      </div>
+    <div>
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        className="h-28 w-full overflow-visible"
+        role="img"
+        aria-label="7-day mood timeline chart"
+      >
+        <defs>
+          <linearGradient id="lavenderLine" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#9333EA" />
+            <stop offset="100%" stopColor="#EC4899" />
+          </linearGradient>
+          <linearGradient id="lavenderArea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#C084FC" stopOpacity="0.32" />
+            <stop offset="100%" stopColor="#F8F6FF" stopOpacity="0" />
+          </linearGradient>
+        </defs>
 
-      {/* Horizontal Bar Distribution */}
-      <div className="space-y-2">
-        {activeMoods.map((mood, idx) => {
-          const count = counts[mood];
-          const pct = Math.round((count / maxCount) * 100);
-          const meta = MOOD_META[mood];
-          return (
-            <div key={mood} className="space-y-1">
-              <div className="flex items-center justify-between text-[11px]">
-                <span className="inline-flex items-center gap-1.5 text-[#E9D5FF]">
-                  <span>{meta.emoji}</span>
-                  <span>{meta.label}</span>
-                </span>
-                <span className="font-mono text-[#9E90B8]">{count}</span>
-              </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.07]">
-                <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: `${pct}%` }}
-                  transition={{ duration: 0.55, delay: idx * 0.05 }}
-                  className="h-full rounded-full"
-                  style={{
-                    background: `linear-gradient(90deg, ${meta.barColor}, #F472B6)`,
-                  }}
-                />
-              </div>
-            </div>
-          );
-        })}
+        {/* Horizontal soft guide lines */}
+        {[1, 3, 5].map((lvl) => (
+          <line
+            key={lvl}
+            x1={padX}
+            x2={width - padX}
+            y1={toY(lvl)}
+            y2={toY(lvl)}
+            stroke="#E9DDFC"
+            strokeDasharray="3 4"
+            strokeWidth={1}
+          />
+        ))}
+
+        {areaPath && <path d={areaPath} fill="url(#lavenderArea)" />}
+
+        <motion.path
+          d={linePath}
+          fill="none"
+          stroke="url(#lavenderLine)"
+          strokeWidth={2.75}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          initial={{ pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ duration: 0.75, ease: 'easeOut' }}
+        />
+
+        {validPoints.map((pt) => (
+          <circle
+            key={pt.idx}
+            cx={toX(pt.idx)}
+            cy={toY(pt.score)}
+            r={4.2}
+            fill="#FFFFFF"
+            stroke="#9333EA"
+            strokeWidth={2.2}
+          />
+        ))}
+      </svg>
+
+      <div className="mt-1 flex justify-between px-2 text-[10px] font-medium text-[#756C88]">
+        {dayPoints.map((d) => (
+          <span key={d.label}>{d.label}</span>
+        ))}
       </div>
     </div>
   );
