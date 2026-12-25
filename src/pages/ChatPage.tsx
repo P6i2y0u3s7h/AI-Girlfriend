@@ -49,6 +49,7 @@ import {
 } from '../components/ui/AishaAvatar';
 import { NoticeBanner } from '../components/ui/NoticeBanner';
 import { useAuth } from '../context/AuthContext';
+import { useBond } from '../context/BondContext';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useSeorinaVoice } from '../hooks/useSeorinaVoice';
 import { DEFAULT_PERSONALITY } from '../data/mockData';
@@ -105,6 +106,7 @@ const promptStarters = [
 
 export function ChatPage() {
   const { user, profile, isConfigured } = useAuth();
+  const { awardXp } = useBond();
   const [personality] = useLocalStorage<PersonalityConfig>(
     'aisha-personality',
     DEFAULT_PERSONALITY
@@ -149,6 +151,7 @@ export function ChatPage() {
   const [isListeningMic, setIsListeningMic] = useState(false);
 
   const abortRef = useRef<AbortController | null>(null);
+  const submittingRef = useRef(false);
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -338,6 +341,7 @@ export function ChatPage() {
     setPlayingMsgId(msg.id);
     voice.speak(msg.content, {
       mood: moodTrackingEnabled ? currentMood : undefined,
+      matureMode: Boolean(personality.matureMode),
       onEnd: () => setPlayingMsgId(null),
     });
   };
@@ -382,6 +386,7 @@ export function ChatPage() {
       });
       setMemories((prev) => [saved, ...prev]);
       setPendingMemories((prev) => prev.filter((c) => c.id !== candidate.id));
+      void awardXp('save_memory');
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to save memory.');
     } finally {
@@ -480,6 +485,7 @@ export function ChatPage() {
         detectedMood: moodForTurn ?? (moodTrackingEnabled ? currentMood : undefined),
         language,
         personality,
+        matureMode: Boolean(personality.matureMode),
         signal: controller.signal,
         onToken: (delta) => {
           setIsWaitingFirstToken(false);
@@ -534,6 +540,7 @@ export function ChatPage() {
         setPlayingMsgId(finalMsgId);
         voice.speak(streamedText, {
           mood: moodForTurn ?? (moodTrackingEnabled ? currentMood : undefined),
+          matureMode: Boolean(personality.matureMode),
           onEnd: () => setPlayingMsgId(null),
         });
       }
@@ -556,100 +563,115 @@ export function ChatPage() {
   const handleSend = async (e?: FormEvent, overrideText?: string) => {
     e?.preventDefault();
     const raw = (overrideText ?? draft).trim();
-    if (!raw || isGenerating) return;
+    if (!raw || isGenerating || submittingRef.current) return;
 
-    const finalContent = attachedFileName
-      ? `${raw}\n\n[Attached file reference: ${attachedFileName}]`
-      : raw;
+    submittingRef.current = true;
+    const isTouchDevice =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(pointer: coarse)').matches;
 
-    if (isListeningMic) {
-      try {
-        recognitionRef.current?.stop();
-      } catch {}
-      setIsListeningMic(false);
-    }
+    try {
+      const finalContent = attachedFileName
+        ? `${raw}\n\n[Attached file reference: ${attachedFileName}]`
+        : raw;
 
-    setDraft('');
-    setAttachedFileName(null);
-    setErrorMsg(null);
-    setLastFailedMessages(null);
-
-    let convId = activeConversationId;
-
-    if (isConfigured && user && !convId) {
-      try {
-        const title = raw.length > 42 ? `${raw.slice(0, 42)}…` : raw;
-        const created = await databaseService.createConversation(user.id, title);
-        convId = created.id;
-        setActiveConversationId(created.id);
-        setConversations((prev) => [created, ...prev]);
-      } catch (err) {
-        setErrorMsg(
-          err instanceof Error ? err.message : 'Failed to create conversation.'
-        );
-        setDraft(raw);
-        return;
+      if (isListeningMic) {
+        try {
+          recognitionRef.current?.stop();
+        } catch {}
+        setIsListeningMic(false);
       }
-    }
 
-    const tempUserId = `user-temp-${Date.now()}`;
-    const userMsg: UIMessage = {
-      id: tempUserId,
-      role: 'user',
-      content: finalContent,
-      created_at: new Date().toISOString(),
-    };
+      setDraft('');
+      setAttachedFileName(null);
+      setErrorMsg(null);
+      setLastFailedMessages(null);
 
-    const nextHistory = [...messages, userMsg];
-    setMessages(nextHistory);
-    scrollToBottom();
+      let convId = activeConversationId;
 
-    if (memoryEnabled && isConfigured && user) {
-      const candidates = extractCandidateMemories(raw, memories);
-      if (candidates.length > 0) {
-        setPendingMemories((prev) => [...candidates, ...prev].slice(0, 3));
+      if (isConfigured && user && !convId) {
+        try {
+          const title = raw.length > 42 ? `${raw.slice(0, 42)}…` : raw;
+          const created = await databaseService.createConversation(user.id, title);
+          convId = created.id;
+          setActiveConversationId(created.id);
+          setConversations((prev) => [created, ...prev]);
+        } catch (err) {
+          setErrorMsg(
+            err instanceof Error ? err.message : 'Failed to create conversation.'
+          );
+          setDraft(raw);
+          return;
+        }
       }
-    }
 
-    if (isConfigured && user && convId) {
-      try {
-        const saved = await databaseService.addMessage({
-          conversation_id: convId,
-          user_id: user.id,
-          role: 'user',
-          content: finalContent,
+      const tempUserId = `user-temp-${Date.now()}`;
+      const userMsg: UIMessage = {
+        id: tempUserId,
+        role: 'user',
+        content: finalContent,
+        created_at: new Date().toISOString(),
+      };
+
+      const nextHistory = [...messages, userMsg];
+      setMessages(nextHistory);
+      scrollToBottom();
+
+      if (memoryEnabled && isConfigured && user) {
+        const candidates = extractCandidateMemories(raw, memories);
+        if (candidates.length > 0) {
+          setPendingMemories((prev) => [...candidates, ...prev].slice(0, 3));
+        }
+      }
+
+      if (isConfigured && user && convId) {
+        try {
+          const saved = await databaseService.addMessage({
+            conversation_id: convId,
+            user_id: user.id,
+            role: 'user',
+            content: finalContent,
+          });
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === tempUserId
+                ? {
+                    id: saved.id,
+                    role: saved.role,
+                    content: saved.content,
+                    created_at: saved.created_at,
+                    persisted: true,
+                  }
+                : m
+            )
+          );
+        } catch (err) {
+          setErrorMsg(err instanceof Error ? err.message : 'Could not save message.');
+        }
+      }
+
+      let detectedMood: EmotionalMood | undefined;
+      if (moodTrackingEnabled && isConfigured && user) {
+        const detected = await detectMoodWithGrok(raw);
+        if (detected) {
+          detectedMood = detected;
+          setCurrentMood(detected);
+          void databaseService
+            .logMood({ user_id: user.id, mood: detected })
+            .catch(() => {});
+        }
+      }
+
+      await runStream(nextHistory, convId, detectedMood);
+      void awardXp('first_chat');
+    } finally {
+      submittingRef.current = false;
+      if (!isTouchDevice) {
+        window.requestAnimationFrame(() => {
+          textareaRef.current?.focus();
         });
-        setMessages((prev) =>
-          prev.map((m) =>
-            m.id === tempUserId
-              ? {
-                  id: saved.id,
-                  role: saved.role,
-                  content: saved.content,
-                  created_at: saved.created_at,
-                  persisted: true,
-                }
-              : m
-          )
-        );
-      } catch (err) {
-        setErrorMsg(err instanceof Error ? err.message : 'Could not save message.');
       }
     }
-
-    let detectedMood: EmotionalMood | undefined;
-    if (moodTrackingEnabled && isConfigured && user) {
-      const detected = await detectMoodWithGrok(raw);
-      if (detected) {
-        detectedMood = detected;
-        setCurrentMood(detected);
-        void databaseService
-          .logMood({ user_id: user.id, mood: detected })
-          .catch(() => {});
-      }
-    }
-
-    await runStream(nextHistory, convId, detectedMood);
   };
 
   const handleRewriteAction = () => {
@@ -667,7 +689,9 @@ export function ChatPage() {
 
   const handleComposerKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
+      if (e.nativeEvent.isComposing) return;
       e.preventDefault();
+      if (!draft.trim() || isGenerating || submittingRef.current) return;
       void handleSend();
     }
   };

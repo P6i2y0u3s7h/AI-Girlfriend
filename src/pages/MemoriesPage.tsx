@@ -18,6 +18,7 @@ import { AppLayout } from '../components/layout/AppLayout';
 import { GlassCard } from '../components/ui/GlassCard';
 import { NoticeBanner } from '../components/ui/NoticeBanner';
 import { useAuth } from '../context/AuthContext';
+import { useBond } from '../context/BondContext';
 import { databaseService } from '../services/databaseService';
 import { containsSensitiveInfo } from '../services/memoryService';
 import {
@@ -36,6 +37,7 @@ const importanceLabels: Record<1 | 2 | 3 | 4 | 5, string> = {
 
 export function MemoriesPage() {
   const { user, isConfigured } = useAuth();
+  const { awardXp } = useBond();
 
   const [memories, setMemories] = useState<MemoryRow[]>([]);
   const [memoryEnabled, setMemoryEnabled] = useState<boolean>(true);
@@ -174,6 +176,7 @@ export function MemoriesPage() {
         setMemories((prev) => [created, ...prev]);
         setHasLoaded(true);
         setLoadError(null);
+        void awardXp('save_memory');
       }
       setModalOpen(false);
     } catch (err) {

@@ -9,6 +9,9 @@ export interface GreetingPreferences {
   love_notes_enabled: boolean;
   birthday_reminders_enabled: boolean;
   birthday_date: string | null;
+  activity_notifications_enabled: boolean;
+  new_message_notifications_enabled: boolean;
+  sound_notifications_enabled: boolean;
 }
 
 export const DEFAULT_GREETING_PREFS: GreetingPreferences = {
@@ -20,6 +23,9 @@ export const DEFAULT_GREETING_PREFS: GreetingPreferences = {
   love_notes_enabled: true,
   birthday_reminders_enabled: true,
   birthday_date: null,
+  activity_notifications_enabled: true,
+  new_message_notifications_enabled: true,
+  sound_notifications_enabled: true,
 };
 
 export interface PersonalizedGreeting {

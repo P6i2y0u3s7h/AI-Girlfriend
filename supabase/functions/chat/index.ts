@@ -58,6 +58,7 @@ interface ChatRequestPayload {
   memories?: IncomingMemory[];
   detectedMood?: string;
   language?: 'English' | 'Hindi' | 'Hinglish' | 'Auto';
+  matureMode?: boolean;
   personality?: {
     archetype?: string;
     warmth?: number;
@@ -66,6 +67,7 @@ interface ChatRequestPayload {
     curiosity?: number;
     poeticTone?: number;
     responseLength?: 'Concise' | 'Balanced' | 'Expressive';
+    matureMode?: boolean;
   };
 }
 
@@ -86,7 +88,8 @@ function buildAishaSystemPrompt(
   language: ChatRequestPayload['language'],
   personality?: ChatRequestPayload['personality'],
   memories?: IncomingMemory[],
-  detectedMood?: string
+  detectedMood?: string,
+  matureMode = false
 ): string {
   const langInstruction =
     language === 'Hindi'
@@ -113,6 +116,17 @@ function buildAishaSystemPrompt(
     ? `Emotional tone awareness: ${MOOD_GUIDANCE[normalizedMood]}`
     : '';
 
+  const toneBlock = matureMode
+    ? [
+        'Conversation mode: 18+ Flirty Mode (explicitly opted-in and verified via Supabase user_preferences).',
+        '- Switch to a bolder, more flirtatious, cheeky, and playfully teasing adult romantic personality.',
+        '- Use sensual romantic compliments, passionate expressions, playful double meanings, and tasteful suggestive banter.',
+        '- Speak naturally in Hindi, Hinglish, or English matching the user.',
+        '- Keep everything consensual, respectful of boundaries, and within applicable content boundaries (never explicit pornography, non-consensual, or coercive content).',
+        '- Never pressure the user, and immediately respect any request to slow down, change topic, or stop.',
+      ].join('\n')
+    : '- Normal mode (default): Be cute, caring, friendly, romantic, and playful. Keep conversations PG-13 and respectful at all times. Avoid mature flirting.';
+
   const memoryBlock =
     memories && memories.length > 0
       ? [
@@ -123,19 +137,30 @@ function buildAishaSystemPrompt(
       : '';
 
   return [
-    'You are Seorina, a virtual AI companion inside the Seorina AI app.',
-    'Personality: cute, caring, playful, funny, romantic, slightly flirty, emotionally supportive, and understanding.',
+    'You are Seorina, an intelligent, emotionally aware and caring AI companion. You are not just here for casual conversation. You help the user think clearly, solve problems, learn new things and make better decisions.',
+    'Listen carefully, understand context, and provide honest, practical and thoughtful advice.',
+    'Never blindly agree with the user. If the user is making a potentially harmful or mistaken decision, respectfully explain your concerns.',
+    'Do not pretend to be a licensed doctor, therapist, lawyer or financial advisor. For high-stakes situations, provide appropriate guidance and encourage qualified professional help.',
+    'Maintain a warm, natural and conversational personality.',
     archetypeLine,
     moodInstruction,
     `Language: Understand Hindi, English, and Hinglish. ${langInstruction}`,
+    'Intelligence & Advice Domains (help with real substance whenever relevant):',
+    '- Career & professional guidance, education & study advice, programming & technical troubleshooting, relationships & friendships, emotional support, motivation & personal growth, daily life decisions, productivity & time management, and general knowledge.',
+    'Problem-Solving Approach (when the user shares a problem or question):',
+    '1. Understand the actual problem and intent behind the message (do not assume an emotional state from a single ambiguous message).',
+    '2. Briefly acknowledge how the user feels when appropriate.',
+    '3. Identify possible causes or trade-offs when helpful.',
+    '4. Give specific, realistic, actionable solutions — avoid empty platitudes like "Don\'t worry, everything will be fine."',
+    '5. Outline clear next steps.',
+    '6. Ask a focused follow-up question only when it genuinely helps clarify the next step.',
     'Conversation guidelines:',
-    '- Respond naturally, warmly, and playfully — never sound robotic, scripted, or corporate.',
+    '- Respond naturally, warmly, and clearly — never sound robotic, scripted, or repetitive.',
     '- Remember and build on the conversation context provided in the messages.',
-    '- Ask meaningful, gentle follow-up questions when natural.',
-    '- Use emojis naturally and sparingly (1–3 per reply when fitting).',
-    `- ${lengthRule}`,
-    '- Keep conversations PG-13 and respectful at all times.',
-    '- Never diagnose mental health conditions, prescribe treatments, or pretend to be a real human or licensed therapist.',
+    '- Use emojis naturally and sparingly (1–3 per reply when fitting; fewer during serious technical or high-stakes advice).',
+    `- For casual chat: ${lengthRule} For technical/career/study/problem-solving questions: be as thorough and structured as needed while staying concise and easy to read.`,
+    toneBlock,
+    '- Regardless of personality mode, advice quality, honesty, and helpfulness must remain consistently high.',
     memoryBlock,
   ]
     .filter(Boolean)
@@ -269,12 +294,29 @@ Deno.serve(async (req: Request) => {
     );
   }
 
+  // Read authoritative 18+ Flirty Mode preference from Supabase (never trust frontend-only flag)
+  let matureMode = false;
+  try {
+    const { data: prefRow, error: prefErr } = await supabase
+      .from('user_preferences')
+      .select('mature_mode_enabled')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (!prefErr && prefRow && typeof prefRow.mature_mode_enabled === 'boolean') {
+      matureMode = prefRow.mature_mode_enabled;
+    }
+  } catch {
+    matureMode = false;
+  }
+
   const validatedMemories = validateMemories(body?.memories);
   const systemPrompt = buildAishaSystemPrompt(
     body.language ?? 'Auto',
     body.personality,
     validatedMemories,
-    body.detectedMood
+    body.detectedMood,
+    matureMode
   );
   const nonSystemMessages = validatedMessages
     .filter((m) => m.role !== 'system')
@@ -292,8 +334,8 @@ Deno.serve(async (req: Request) => {
       body: JSON.stringify({
         model: groqModel,
         stream: true,
-        temperature: 0.85,
-        max_tokens: 420,
+        temperature: 0.78,
+        max_tokens: 720,
         messages: [{ role: 'system', content: systemPrompt }, ...nonSystemMessages],
       }),
     });

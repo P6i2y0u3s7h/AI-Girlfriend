@@ -30,6 +30,7 @@ const DEFAULT_VOICE_PREFS: VoicePrefs = {
 interface SpeakOptions {
   mood?: EmotionalMood;
   preferredLang?: string;
+  matureMode?: boolean;
   onStart?: () => void;
   onEnd?: () => void;
 }
@@ -172,7 +173,13 @@ export function useSeorinaVoice(preferredLang = 'en-IN') {
           ? langBest ?? activeVoice
           : activeVoice ?? langBest;
 
-      const prosody = getMoodProsody(options.mood, prefs.rate, prefs.pitch);
+      const baseProsody = getMoodProsody(options.mood, prefs.rate, prefs.pitch);
+      const prosody = options.matureMode
+        ? {
+            rate: Math.max(0.88, Number((baseProsody.rate - 0.03).toFixed(2))),
+            pitch: Math.max(1.02, Number((baseProsody.pitch - 0.03).toFixed(2))),
+          }
+        : baseProsody;
 
       let index = 0;
       setIsSpeaking(true);

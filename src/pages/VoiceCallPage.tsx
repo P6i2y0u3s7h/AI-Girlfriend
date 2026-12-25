@@ -21,6 +21,7 @@ import {
 import { AmbientBackground } from '../components/ui/AmbientBackground';
 import { AishaAvatar, type AvatarState } from '../components/ui/AishaAvatar';
 import { useAuth } from '../context/AuthContext';
+import { useBond } from '../context/BondContext';
 import { useCallTimer } from '../hooks/useCallTimer';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useSeorinaVoice } from '../hooks/useSeorinaVoice';
@@ -93,6 +94,7 @@ export function VoiceCallPage() {
   const [mediaStream, setMediaStream] = useState<MediaStream | null>(null);
 
   const voice = useSeorinaVoice(langCode);
+  const { awardXp } = useBond();
 
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -226,6 +228,7 @@ export function VoiceCallPage() {
           messages: nextHistory,
           language: activeLang,
           personality,
+          matureMode: Boolean(personality.matureMode),
           signal: controller.signal,
           onToken: (delta) => {
             setAssistantText((prev) => prev + delta);
@@ -242,6 +245,7 @@ export function VoiceCallPage() {
         if (voice.autoSpeak && !voice.muted && voice.isSupported) {
           voice.speak(reply, {
             preferredLang: langCode,
+            matureMode: Boolean(personality.matureMode),
             onStart: () => setPhase('speaking'),
             onEnd: () => {
               if (inCallRef.current && !mutedRef.current && sttSupported) {
@@ -339,8 +343,12 @@ export function VoiceCallPage() {
       } catch {
         // Ignore if database isn't ready
       }
+
+      if (durationSecs >= 30) {
+        void awardXp('voice_call', { duration_seconds: durationSecs });
+      }
     }
-  }, [isConfigured, mediaStream, seconds, stopRecognition, user, voice]);
+  }, [awardXp, isConfigured, mediaStream, seconds, stopRecognition, user, voice]);
 
   useEffect(() => {
     return () => {

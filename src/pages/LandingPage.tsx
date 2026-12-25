@@ -19,6 +19,15 @@ import { AmbientBackground } from '../components/ui/AmbientBackground';
 import { PublicNavbar } from '../components/layout/PublicNavbar';
 import { BrandLogo } from '../components/ui/BrandLogo';
 import { MoodBadge } from '../components/ui/MoodBadge';
+import { StaggeredWords, TypewriterText } from '../components/ui/MotionText';
+
+const HERO_SUBTITLE_PHRASES = [
+  'Your AI Companion, Your Little World.',
+  'Someone Who Is Always Here for You.',
+  'Chat, Laugh, Share and Connect.',
+  'Your Personal AI Companion.',
+  'A Little World Just for You. 💜',
+];
 
 type LegalDoc = 'privacy' | 'terms' | null;
 
@@ -203,33 +212,47 @@ export function LandingPage() {
               </div>
 
               <h1 className="text-4xl font-extrabold tracking-tight text-[#191329] sm:text-6xl lg:text-[4.5rem] lg:leading-[1.06]">
-                Meet Seorina,{' '}
-                <span className="block font-[var(--font-display)] font-semibold italic gradient-text">
-                  Your AI Companion.
+                <StaggeredWords text="Meet Seorina," delay={0.05} stagger={0.09} />
+                <span className="block font-[var(--font-display)] font-semibold italic">
+                  <StaggeredWords
+                    text="Your AI Companion."
+                    delay={0.28}
+                    stagger={0.09}
+                    wordClassName="gradient-text-animated"
+                  />
                 </span>
               </h1>
 
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-[#5E5470] sm:text-xl sm:leading-relaxed">
-                Someone who listens, understands and makes every conversation special.
+              <p className="mt-6 min-h-[2.6rem] max-w-xl text-base leading-relaxed font-medium text-[#5E5470] sm:min-h-[2.2rem] sm:text-xl sm:leading-relaxed">
+                <TypewriterText phrases={HERO_SUBTITLE_PHRASES} />
               </p>
 
               {/* CTA Buttons */}
-              <div className="mt-9 flex flex-wrap items-center gap-4">
-                <Link
-                  to="/signup"
-                  className="glow-button inline-flex items-center gap-2.5 rounded-full px-8 py-4 text-sm font-semibold text-white sm:text-base"
-                >
-                  Get Started
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <a
-                  href="#features"
-                  className="group inline-flex items-center gap-2 rounded-full border border-[#E9DDFC] bg-[#F8F6FF] px-7 py-4 text-sm font-medium text-[#6B21A8] backdrop-blur-md transition-all hover:border-[#C084FC]/45 hover:bg-[#F0EAFF] hover:text-[#9333EA] sm:text-base"
-                >
-                  Explore Features
-                  <ChevronDown className="h-4 w-4 text-[#F472B6] transition-transform group-hover:translate-y-0.5" />
-                </a>
-              </div>
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.48, ease: [0.22, 1, 0.36, 1] }}
+                className="mt-9 flex flex-wrap items-center gap-4"
+              >
+                <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+                  <Link
+                    to="/signup"
+                    className="glow-button group inline-flex items-center gap-2.5 rounded-full px-8 py-4 text-sm font-semibold text-white transition-colors sm:text-base"
+                  >
+                    <span>Get Started</span>
+                    <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                  </Link>
+                </motion.div>
+                <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
+                  <a
+                    href="#features"
+                    className="group inline-flex items-center gap-2 rounded-full border border-[#E9DDFC] bg-[#F8F6FF] px-7 py-4 text-sm font-medium text-[#6B21A8] backdrop-blur-md transition-all hover:border-[#C084FC]/45 hover:bg-[#F0EAFF] hover:text-[#9333EA] sm:text-base"
+                  >
+                    <span>Explore Features</span>
+                    <ChevronDown className="h-4 w-4 text-[#F472B6] transition-transform duration-200 group-hover:translate-y-0.5" />
+                  </a>
+                </motion.div>
+              </motion.div>
 
               {/* Trust / Highlights strip */}
               <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-3 text-xs text-[#756C88] sm:text-sm">
@@ -304,22 +327,34 @@ export function LandingPage() {
           id="features"
           className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8"
         >
-          <div className="mx-auto max-w-2xl text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="mx-auto max-w-2xl text-center"
+          >
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#F472B6]">
               Designed for connection
             </p>
             <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-5xl">
               Six ways Seorina makes{' '}
-              <span className="font-[var(--font-display)] font-semibold italic gradient-text-pink">
+              <span className="font-[var(--font-display)] font-semibold italic gradient-text-animated">
                 every moment
               </span>{' '}
               special
             </h2>
-            <p className="mt-4 text-sm leading-relaxed text-[#756C88] sm:text-base">
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.35 }}
+              transition={{ duration: 0.5, delay: 0.12 }}
+              className="mt-4 text-sm leading-relaxed text-[#756C88] sm:text-base"
+            >
               Crafted in velvet dark glass with delicate pink-purple illumination, smooth
               interactions, and thoughtful spaces for calm reflection.
-            </p>
-          </div>
+            </motion.p>
+          </motion.div>
 
           <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {featureItems.map((feature, index) => {
@@ -400,7 +435,7 @@ export function LandingPage() {
                 </p>
                 <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
                   Built to feel{' '}
-                  <span className="font-[var(--font-display)] font-semibold italic gradient-text-pink">
+                  <span className="font-[var(--font-display)] font-semibold italic gradient-text-animated">
                     warm, quiet, and personal
                   </span>
                 </h2>

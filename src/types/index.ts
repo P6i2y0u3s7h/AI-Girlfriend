@@ -87,6 +87,7 @@ export interface PersonalityConfig {
   voicePreset: string;
   greetingStyle: string;
   boundariesNote: string;
+  matureMode?: boolean;
 }
 
 export interface VoiceCallRecord {

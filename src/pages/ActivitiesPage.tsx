@@ -23,6 +23,7 @@ import { AishaAvatar } from '../components/ui/AishaAvatar';
 import { NoticeBanner } from '../components/ui/NoticeBanner';
 import { TicTacToeGame } from '../components/activities/TicTacToeGame';
 import { useAuth } from '../context/AuthContext';
+import { useBond } from '../context/BondContext';
 import { aiService, type GrokMessageInput } from '../services/aiService';
 import { databaseService } from '../services/databaseService';
 import type { ActivityHistoryRow, ActivityKey } from '../types/database';
@@ -139,6 +140,7 @@ function buildActivityPrompt(
 
 export function ActivitiesPage() {
   const { user, isConfigured } = useAuth();
+  const { awardXp } = useBond();
 
   const [tab, setTab] = useState<'hub' | 'history'>('hub');
   const [active, setActive] = useState<ActivityDef | null>(null);
@@ -194,8 +196,13 @@ export function ActivitiesPage() {
         completed: payload.completed ?? false,
       });
       setHistory((prev) => [saved, ...prev]);
+      if (payload.completed) {
+        void awardXp('complete_activity', { activity_key: payload.activity.key });
+      }
     } catch {
-      // Ignore if migration 006 hasn't been run yet
+      if (payload.completed) {
+        void awardXp('complete_activity', { activity_key: payload.activity.key });
+      }
     }
   };
 

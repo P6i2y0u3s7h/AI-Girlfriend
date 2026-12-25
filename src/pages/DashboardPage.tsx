@@ -4,6 +4,8 @@ import { motion } from 'framer-motion';
 import {
   ArrowRight,
   CalendarHeart,
+  Check,
+  Flame,
   Heart,
   Mail,
   MessageCircle,
@@ -17,8 +19,8 @@ import { GlassCard } from '../components/ui/GlassCard';
 import { AishaAvatar } from '../components/ui/AishaAvatar';
 import { MoodHistoryChart } from '../components/mood/MoodHistoryChart';
 import { useAuth } from '../context/AuthContext';
+import { useBond } from '../context/BondContext';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { PLACEHOLDER_COMPANION } from '../data/mockData';
 import { databaseService } from '../services/databaseService';
 import {
   buildPersonalizedGreeting,
@@ -81,6 +83,7 @@ const quickActions = [
 
 export function DashboardPage() {
   const { user, profile, isConfigured } = useAuth();
+  const { stats, progress, hasCheckedInToday, awardXp } = useBond();
   const [greetingPrefs] = useLocalStorage<GreetingPreferences>(
     'aisha-greeting-prefs',
     DEFAULT_GREETING_PREFS
@@ -91,10 +94,21 @@ export function DashboardPage() {
   const [selectedMood, setSelectedMood] = useState<EmotionalMood>('romantic');
   const [moodTrackingEnabled, setMoodTrackingEnabled] = useState<boolean>(true);
   const [loggingMood, setLoggingMood] = useState(false);
+  const [checkingIn, setCheckingIn] = useState(false);
 
   const userName = profile?.username || user?.email?.split('@')[0] || 'Friend';
   const greeting = buildPersonalizedGreeting(userName, greetingPrefs);
-  const xpPercent = 81;
+  const xpPercent = progress.progressPercent;
+
+  const handleDailyCheckIn = async () => {
+    if (checkingIn || hasCheckedInToday) return;
+    setCheckingIn(true);
+    try {
+      await awardXp('daily_checkin');
+    } finally {
+      setCheckingIn(false);
+    }
+  };
 
   useEffect(() => {
     if (!isConfigured || !user) return;
@@ -276,13 +290,31 @@ export function DashboardPage() {
                   </p>
                 </div>
               </div>
-              <Link
-                to="/chat"
-                className="glow-button relative mt-4 inline-flex w-fit items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold text-white"
-              >
-                Check-in Now
-                <ArrowRight className="btn-arrow h-3.5 w-3.5" />
-              </Link>
+              {hasCheckedInToday ? (
+                <div className="relative mt-4 flex flex-wrap items-center gap-2.5">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-700">
+                    <Check className="h-3.5 w-3.5" />
+                    Checked in today (+15 XP)
+                  </span>
+                  <Link
+                    to="/chat"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#9333EA] hover:text-[#EC4899]"
+                  >
+                    Talk to Seorina
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={checkingIn}
+                  onClick={() => void handleDailyCheckIn()}
+                  className="glow-button relative mt-4 inline-flex w-fit items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold text-white disabled:opacity-60"
+                >
+                  {checkingIn ? 'Checking in...' : 'Check-in Now (+15 XP)'}
+                  <ArrowRight className="btn-arrow h-3.5 w-3.5" />
+                </button>
+              )}
             </GlassCard>
 
             {/* Our Bond */}
@@ -291,25 +323,37 @@ export function DashboardPage() {
               delay={0.22}
             >
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <Heart className="h-4 w-4 text-[#7E22CE]" />
-                  <h3 className="text-sm font-bold text-[#191329]">Our Bond</h3>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Heart className="h-4 w-4 text-[#7E22CE]" />
+                    <h3 className="text-sm font-bold text-[#191329]">Our Bond</h3>
+                  </div>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200/80 px-2 py-0.5 text-[10px] font-bold text-amber-700">
+                    <Flame className="h-3 w-3 text-orange-500" />
+                    {stats.current_streak}d
+                  </span>
                 </div>
                 <p className="mt-1 text-xs font-medium text-[#756C88]">
-                  Level {PLACEHOLDER_COMPANION.relationshipLevel} • Bestie
+                  Level {progress.level} • {progress.title}
                 </p>
 
                 <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#EDE9FE]">
                   <motion.div
-                    initial={{ width: 0 }}
+                    initial={false}
                     animate={{ width: `${xpPercent}%` }}
-                    transition={{ duration: 0.7, ease: 'easeOut' }}
+                    transition={{ duration: 0.65, ease: 'easeOut' }}
                     className="h-full rounded-full bg-gradient-to-r from-[#9333EA] via-[#A855F7] to-[#C084FC]"
                   />
                 </div>
-                <p className="mt-1.5 text-right text-[11px] font-semibold text-[#5E5470]">
-                  2,840 / 3,500 XP
-                </p>
+                <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px]">
+                  <span className="text-[#756C88]">
+                    {progress.xpToNextLevel.toLocaleString()} XP to {progress.nextLevelTitle}
+                  </span>
+                  <span className="font-semibold text-[#5E5470]">
+                    {progress.currentXpInLevel.toLocaleString()} /{' '}
+                    {progress.requiredXpForLevel.toLocaleString()} XP
+                  </span>
+                </div>
               </div>
 
               {/* Glowing lavender heart accent matching reference */}

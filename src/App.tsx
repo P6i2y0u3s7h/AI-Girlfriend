@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
 import { AuthProvider } from './context/AuthContext';
+import { BondProvider } from './context/BondContext';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { AmbientBackground } from './components/ui/AmbientBackground';
 
@@ -67,7 +68,8 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <AuthProvider>
-        <BrowserRouter>
+        <BondProvider>
+          <BrowserRouter>
           <Suspense fallback={<RouteLoader />}>
           <Routes>
             {/* Public Routes */}
@@ -147,6 +149,7 @@ export function App() {
           </Routes>
         </Suspense>
       </BrowserRouter>
+        </BondProvider>
     </AuthProvider>
     </MotionConfig>
   );

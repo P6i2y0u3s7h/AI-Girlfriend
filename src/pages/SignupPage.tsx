@@ -1,6 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
   ArrowRight,
@@ -10,29 +10,64 @@ import {
   Loader2,
   Lock,
   Mail,
-  Sparkles,
   User,
 } from 'lucide-react';
-import { AmbientBackground } from '../components/ui/AmbientBackground';
-import { BrandLogo } from '../components/ui/BrandLogo';
-import { AishaAvatar } from '../components/ui/AishaAvatar';
-import { NoticeBanner } from '../components/ui/NoticeBanner';
+import { AuthLayout } from '../components/auth/AuthLayout';
 import { GoogleButton } from '../components/auth/GoogleButton';
+import { NoticeBanner } from '../components/ui/NoticeBanner';
 import { useAuth } from '../context/AuthContext';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const inputBaseClass =
+  'w-full rounded-full border border-[#DFD4F7] bg-[#FAF8FF]/90 py-2.5 text-sm text-[#191329] placeholder-[#7C748F] outline-none transition-all focus:border-[#9333EA] focus:bg-white focus:ring-4 focus:ring-[#C084FC]/20 [&:-webkit-autofill]:shadow-[0_0_0_1000px_#FAF8FF_inset] [&:-webkit-autofill]:[-webkit-text-fill-color:#191329]';
+
+function getPasswordStrength(password: string): {
+  score: number;
+  label: string;
+  barClass: string;
+  textClass: string;
+} {
+  if (!password) {
+    return { score: 0, label: '', barClass: 'bg-[#E9DDFC]', textClass: 'text-[#77718A]' };
+  }
+  let score = 0;
+  if (password.length >= 6) score += 1;
+  if (password.length >= 10) score += 1;
+  if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score += 1;
+  if (/\d/.test(password) || /[^A-Za-z0-9]/.test(password)) score += 1;
+
+  if (score <= 1) {
+    return { score: 1, label: 'Weak', barClass: 'bg-rose-400', textClass: 'text-rose-600' };
+  }
+  if (score === 2) {
+    return { score: 2, label: 'Fair', barClass: 'bg-amber-400', textClass: 'text-amber-600' };
+  }
+  if (score === 3) {
+    return { score: 3, label: 'Good', barClass: 'bg-[#C084FC]', textClass: 'text-[#9333EA]' };
+  }
+  return { score: 4, label: 'Strong', barClass: 'bg-emerald-500', textClass: 'text-emerald-600' };
+}
 
 export function SignupPage() {
   const navigate = useNavigate();
   const { signUp, signInWithGoogle, user, isConfigured } = useAuth();
 
-  const [username, setUsername] = useState('');
+  const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [agreedTerms, setAgreedTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  const submittingRef = useRef(false);
+
+  const strength = useMemo(() => getPasswordStrength(password), [password]);
 
   useEffect(() => {
     if (user) {
@@ -42,33 +77,59 @@ export function SignupPage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submittingRef.current || submitting || googleLoading) return;
+
     setErrorMsg(null);
     setSuccessMsg(null);
 
+    const trimmedName = fullName.trim();
+    const trimmedEmail = email.trim();
+
+    if (!trimmedName) {
+      setErrorMsg('Please enter your full name.');
+      return;
+    }
+    if (!EMAIL_REGEX.test(trimmedEmail)) {
+      setErrorMsg('Please enter a valid email address.');
+      return;
+    }
     if (password.length < 6) {
       setErrorMsg('Password must be at least 6 characters long.');
       return;
     }
-
     if (password !== confirmPassword) {
       setErrorMsg('Passwords do not match.');
       return;
     }
-
-    setSubmitting(true);
-    const result = await signUp(email, password, username);
-    setSubmitting(false);
-
-    if (result.error) {
-      setErrorMsg(result.error);
+    if (!agreedTerms) {
+      setErrorMsg('Please agree to the Terms and Privacy Policy to continue.');
       return;
     }
 
-    setSuccessMsg(result.message ?? 'Account created successfully.');
+    submittingRef.current = true;
+    setSubmitting(true);
+
+    try {
+      const result = await signUp(trimmedEmail, password, trimmedName);
+      if (result.error) {
+        setErrorMsg(result.error);
+        return;
+      }
+
+      setSuccessMsg(
+        result.message ??
+          'Account created successfully! Please check your email if verification is enabled.'
+      );
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
+    }
   };
 
   const handleGoogle = async () => {
+    if (submitting || googleLoading) return;
     setErrorMsg(null);
+    setSuccessMsg(null);
     setGoogleLoading(true);
     const result = await signInWithGoogle();
     if (result.error) {
@@ -78,219 +139,231 @@ export function SignupPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center px-4 py-12 text-[#191329]">
-      <AmbientBackground />
+    <AuthLayout>
+      <div className="mb-4 text-center">
+        <h1 className="text-[1.55rem] font-extrabold tracking-tight text-[#191329]">
+          Create Your Account <span aria-hidden="true">💜</span>
+        </h1>
+        <p className="mt-0.5 text-[13px] text-[#6B647F]">
+          Start your journey with Seorina
+        </p>
+      </div>
 
-      <div className="relative z-10 w-full max-w-4xl">
-        <div className="mb-8 flex items-center justify-between">
-          <BrandLogo to="/" />
-          <Link
-            to="/"
-            className="text-xs font-medium text-[#756C88] transition-colors hover:text-[#9333EA] sm:text-sm"
+      {!isConfigured && (
+        <NoticeBanner
+          title="Supabase Setup Required"
+          message="Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env to enable account registration."
+          className="mb-4 text-xs"
+        />
+      )}
+
+      <AnimatePresence mode="wait">
+        {errorMsg && (
+          <motion.div
+            key="signup-error"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            className="mb-4 flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700"
           >
-            ← Back home
-          </Link>
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{errorMsg}</span>
+          </motion.div>
+        )}
+        {successMsg && (
+          <motion.div
+            key="signup-success"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            className="mb-4 flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-700"
+          >
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{successMsg}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <form onSubmit={handleSubmit} noValidate className="space-y-2.5">
+        <div className="relative">
+          <User className="pointer-events-none absolute top-1/2 left-4 h-[17px] w-[17px] -translate-y-1/2 text-[#5E5470]" />
+          <input
+            id="signup-name"
+            aria-label="Full name"
+            type="text"
+            autoComplete="name"
+            required
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            placeholder="Full name"
+            className={`${inputBaseClass} pr-4 pl-11`}
+          />
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="glass-strong grid overflow-hidden rounded-[2rem] md:grid-cols-12"
-        >
-          {/* Left decorative column */}
-          <div className="relative hidden flex-col justify-between border-r border-[#E9DDFC] bg-gradient-to-br from-[#FCE7F3]/80 via-[#FAF7FF] to-[#F0EAFF] p-9 md:col-span-5 md:flex">
-            <div>
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#F472B6]/30 bg-[#FCE7F3] px-3 py-1 text-[11px] font-medium text-[#BE185D]">
-                <Sparkles className="h-3 w-3" />
-                Begin your sanctuary
-              </div>
-              <h1 className="mt-4 font-[var(--font-display)] text-3xl font-semibold italic leading-snug text-[#191329]">
-                Create a quiet space designed for you.
-              </h1>
-              <ul className="mt-5 space-y-2.5 text-sm text-[#756C88]">
-                <li className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#C084FC]" />
-                  Secured by Supabase Auth & RLS
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#F472B6]" />
-                  Automatic profile creation on signup
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#E879F9]" />
-                  Google OAuth & password recovery
-                </li>
-              </ul>
-            </div>
+        <div className="relative">
+          <Mail className="pointer-events-none absolute top-1/2 left-4 h-[17px] w-[17px] -translate-y-1/2 text-[#5E5470]" />
+          <input
+            id="signup-email"
+            aria-label="Email address"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Enter your email"
+            className={`${inputBaseClass} pr-4 pl-11`}
+          />
+        </div>
 
-            <div className="mt-10 flex flex-col items-center rounded-2xl border border-[#E9DDFC] bg-[#F8F6FF] p-5 text-center">
-              <AishaAvatar size="lg" pulse />
-              <p className="mt-3 text-sm font-semibold text-[#191329]">Seorina is waiting</p>
-              <p className="mt-0.5 text-xs text-[#756C88]">Protected Sanctuary</p>
-            </div>
-          </div>
+        <div className="relative">
+          <Lock className="pointer-events-none absolute top-1/2 left-4 h-[17px] w-[17px] -translate-y-1/2 text-[#5E5470]" />
+          <input
+            id="signup-password"
+            aria-label="Password"
+            type={showPassword ? 'text' : 'password'}
+            autoComplete="new-password"
+            required
+            minLength={6}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Create a password"
+            className={`${inputBaseClass} pr-11 pl-11`}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            className="absolute top-1/2 right-4 -translate-y-1/2 text-[#5E5470] transition-colors hover:text-[#7C3AED]"
+          >
+            {showPassword ? (
+              <EyeOff className="h-[17px] w-[17px]" />
+            ) : (
+              <Eye className="h-[17px] w-[17px]" />
+            )}
+          </button>
+        </div>
 
-          {/* Right form column */}
-          <div className="p-6 sm:p-9 md:col-span-7">
-            <div className="mb-6">
-              <h2 className="text-2xl font-bold tracking-tight text-[#191329]">
-                Create your account
-              </h2>
-              <p className="mt-1 text-sm text-[#756C88]">
-                Join Seorina AI with email or Google.
-              </p>
-            </div>
+        <div className="relative">
+          <Lock className="pointer-events-none absolute top-1/2 left-4 h-[17px] w-[17px] -translate-y-1/2 text-[#5E5470]" />
+          <input
+            id="signup-confirm"
+            aria-label="Confirm password"
+            type={showConfirm ? 'text' : 'password'}
+            autoComplete="new-password"
+            required
+            minLength={6}
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            placeholder="Confirm your password"
+            className={`${inputBaseClass} pr-11 pl-11`}
+          />
+          <button
+            type="button"
+            onClick={() => setShowConfirm((v) => !v)}
+            aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
+            className="absolute top-1/2 right-4 -translate-y-1/2 text-[#5E5470] transition-colors hover:text-[#7C3AED]"
+          >
+            {showConfirm ? (
+              <EyeOff className="h-[17px] w-[17px]" />
+            ) : (
+              <Eye className="h-[17px] w-[17px]" />
+            )}
+          </button>
+        </div>
 
-            {!isConfigured && (
-              <NoticeBanner
-                title="Supabase Setup Required"
-                message="Copy .env.example to .env and add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY. See SUPABASE_SETUP.md."
-                className="mb-5 text-xs"
+        {/* Always-visible compact Password Strength meter matching reference */}
+        <div className="flex items-center gap-3 px-1 pt-0.5">
+          <div className="flex flex-1 gap-1.5">
+            {[1, 2, 3, 4].map((step) => (
+              <span
+                key={step}
+                className={`h-1.5 flex-1 rounded-full transition-colors ${
+                  password && step <= strength.score
+                    ? strength.barClass
+                    : 'bg-[#E9E4F4]'
+                }`}
               />
-            )}
-
-            {errorMsg && (
-              <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-rose-500/35 bg-rose-50 px-4 py-3 text-xs text-rose-700">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{errorMsg}</span>
-              </div>
-            )}
-
-            {successMsg && (
-              <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-emerald-500/35 bg-emerald-50 px-4 py-3 text-xs text-emerald-700">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{successMsg}</span>
-              </div>
-            )}
-
-            <GoogleButton
-              onClick={handleGoogle}
-              loading={googleLoading}
-              disabled={submitting}
-              label="Sign up with Google"
-            />
-
-            <div className="my-5 flex items-center gap-3">
-              <span className="h-px flex-1 bg-white/10" />
-              <span className="text-[11px] font-medium uppercase tracking-wider text-[#756C88]">
-                or register with email
-              </span>
-              <span className="h-px flex-1 bg-white/10" />
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-3.5">
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#6B21A8]">
-                  Username
-                </label>
-                <div className="relative">
-                  <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#756C88]" />
-                  <input
-                    type="text"
-                    required
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="What should Seorina call you?"
-                    className="w-full rounded-2xl border border-[#E9DDFC] bg-white/90 py-2.5 pr-4 pl-10 text-sm text-[#191329] placeholder-[#9B91AF] outline-none transition-colors focus:border-[#C084FC]/60 focus:ring-2 focus:ring-[#C084FC]/20"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#6B21A8]">
-                  Email address
-                </label>
-                <div className="relative">
-                  <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#756C88]" />
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    className="w-full rounded-2xl border border-[#E9DDFC] bg-white/90 py-2.5 pr-4 pl-10 text-sm text-[#191329] placeholder-[#9B91AF] outline-none transition-colors focus:border-[#C084FC]/60 focus:ring-2 focus:ring-[#C084FC]/20"
-                  />
-                </div>
-              </div>
-
-              <div className="grid gap-3.5 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#6B21A8]">
-                    Password
-                  </label>
-                  <div className="relative">
-                    <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#756C88]" />
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      required
-                      minLength={6}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="6+ chars"
-                      className="w-full rounded-2xl border border-[#E9DDFC] bg-white/90 py-2.5 pr-10 pl-10 text-sm text-[#191329] placeholder-[#9B91AF] outline-none transition-colors focus:border-[#C084FC]/60 focus:ring-2 focus:ring-[#C084FC]/20"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((v) => !v)}
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute top-1/2 right-3 -translate-y-1/2 text-[#756C88] hover:text-[#9333EA]"
-                    >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#6B21A8]">
-                    Confirm password
-                  </label>
-                  <div className="relative">
-                    <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#756C88]" />
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      required
-                      minLength={6}
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="Repeat password"
-                      className="w-full rounded-2xl border border-[#E9DDFC] bg-white/90 py-2.5 pr-4 pl-10 text-sm text-[#191329] placeholder-[#9B91AF] outline-none transition-colors focus:border-[#C084FC]/60 focus:ring-2 focus:ring-[#C084FC]/20"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={submitting || googleLoading}
-                className="glow-button mt-2 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-semibold text-white disabled:opacity-60"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Creating account...
-                  </>
-                ) : (
-                  <>
-                    Create Sanctuary
-                    <ArrowRight className="h-4 w-4" />
-                  </>
-                )}
-              </button>
-            </form>
-
-            <p className="mt-6 text-center text-xs text-[#756C88]">
-              Already have an account?{' '}
-              <Link
-                to="/login"
-                className="font-semibold text-[#F472B6] hover:text-[#BE185D]"
-              >
-                Log in
-              </Link>
-            </p>
+            ))}
           </div>
-        </motion.div>
+          <span
+            className={`shrink-0 text-[11px] font-medium ${
+              password ? strength.textClass : 'text-[#5E5470]'
+            }`}
+          >
+            {password ? strength.label : 'Password strength'}
+          </span>
+        </div>
+
+        <label className="flex cursor-pointer items-center gap-2 px-1 pt-1 text-[12px] text-[#3F3652] select-none">
+          <input
+            type="checkbox"
+            checked={agreedTerms}
+            onChange={(e) => setAgreedTerms(e.target.checked)}
+            className="h-4 w-4 shrink-0 rounded border-[#C084FC] accent-[#7C3AED]"
+          />
+          <span>
+            I agree to the{' '}
+            <Link
+              to="/#terms"
+              className="font-semibold text-[#6D28D9] underline underline-offset-2 hover:text-[#9333EA]"
+            >
+              Terms of Service
+            </Link>{' '}
+            and{' '}
+            <Link
+              to="/#privacy"
+              className="font-semibold text-[#6D28D9] underline underline-offset-2 hover:text-[#9333EA]"
+            >
+              Privacy Policy
+            </Link>
+          </span>
+        </label>
+
+        <motion.button
+          type="submit"
+          whileHover={{ scale: submitting || googleLoading ? 1 : 1.01 }}
+          whileTap={{ scale: submitting || googleLoading ? 1 : 0.99 }}
+          disabled={submitting || googleLoading}
+          className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#A855F7] via-[#9333EA] to-[#7C3AED] px-5 py-3 text-[15px] font-semibold text-white shadow-[0_12px_28px_-10px_rgba(124,58,237,0.58)] transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {submitting ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Creating account...
+            </>
+          ) : (
+            <>
+              Create Account
+              <ArrowRight className="h-4 w-4" />
+            </>
+          )}
+        </motion.button>
+      </form>
+
+      <div className="my-3.5 flex items-center gap-3">
+        <span className="h-px flex-1 bg-[#E9DDFC]" />
+        <span className="text-[11px] font-medium text-[#5E5470]">
+          or continue with
+        </span>
+        <span className="h-px flex-1 bg-[#E9DDFC]" />
       </div>
-    </div>
+
+      <GoogleButton
+        onClick={handleGoogle}
+        loading={googleLoading}
+        disabled={submitting}
+        label="Google"
+      />
+
+      <p className="mt-4 text-center text-[12.5px] text-[#3F3652]">
+        Already have an account?{' '}
+        <Link
+          to="/login"
+          className="font-semibold text-[#7C3AED] transition-colors hover:text-[#6D28D9]"
+        >
+          Log In
+        </Link>
+      </p>
+    </AuthLayout>
   );
 }

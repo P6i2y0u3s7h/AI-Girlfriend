@@ -21,6 +21,7 @@ export interface StreamChatOptions {
   detectedMood?: EmotionalMood;
   language?: ChatLanguage;
   personality?: PersonalityConfig;
+  matureMode?: boolean;
   signal?: AbortSignal;
   onToken: (delta: string) => void;
 }
@@ -90,6 +91,7 @@ export const aiService = {
         detectedMood: options.detectedMood,
         language: options.language ?? 'Auto',
         personality: options.personality,
+        matureMode: Boolean(options.matureMode),
       }),
     });
 

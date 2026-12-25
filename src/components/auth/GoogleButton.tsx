@@ -18,7 +18,7 @@ export function GoogleButton({
       type="button"
       onClick={onClick}
       disabled={disabled || loading}
-      className="inline-flex w-full items-center justify-center gap-3 rounded-2xl border border-[#E9DDFC] bg-white/90 px-5 py-3 text-sm font-medium text-[#191329] backdrop-blur-md transition-all hover:border-[#C084FC]/40 hover:bg-[#F0EAFF] disabled:cursor-not-allowed disabled:opacity-50"
+      className="inline-flex w-full items-center justify-center gap-2.5 rounded-full border border-[#E2D9F5] bg-white px-5 py-2.5 text-sm font-semibold text-[#191329] shadow-xs transition-all hover:border-[#C084FC] hover:bg-[#FAF7FF] disabled:cursor-not-allowed disabled:opacity-50"
     >
       {loading ? (
         <Loader2 className="h-4 w-4 animate-spin text-[#6B21A8]" />

@@ -24,6 +24,7 @@ import { AishaAvatar } from '../ui/AishaAvatar';
 import { PageTransition } from '../ui/PageTransition';
 import { PLACEHOLDER_COMPANION } from '../../data/mockData';
 import { useAuth } from '../../context/AuthContext';
+import { useBond } from '../../context/BondContext';
 
 interface AppLayoutProps {
   children: ReactNode;
@@ -56,12 +57,13 @@ export function AppLayout({
   const location = useLocation();
   const navigate = useNavigate();
   const { user, profile, signOut } = useAuth();
+  const { stats, progress } = useBond();
 
   const displayName =
     profile?.username || user?.email?.split('@')[0] || 'Member';
   const displayEmail = profile?.email || user?.email || '';
 
-  const xpPercent = 81;
+  const xpPercent = progress.progressPercent;
 
   const handleLogout = async () => {
     await signOut();
@@ -90,31 +92,45 @@ export function AppLayout({
         </svg>
 
         <div className="relative z-10">
-          <div className="flex items-center justify-between gap-2 px-1 pt-0.5 pb-4">
-            <BrandLogo to="/dashboard" showTagline collapsed={isCollapsed} />
-            {isMobile ? (
-              <button
-                type="button"
-                onClick={() => setMobileOpen(false)}
-                aria-label="Close navigation"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#E9DDFC] bg-white text-[#756C88] hover:text-[#191329]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setCollapsed((v) => !v)}
-                aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-xl border border-[#E9DDFC] bg-white/90 text-[#5E5470] shadow-xs transition-colors hover:border-[#C084FC] hover:text-[#9333EA] lg:inline-flex"
-              >
-                {isCollapsed ? (
-                  <ChevronRight className="h-4 w-4" />
-                ) : (
-                  <ChevronLeft className="h-4 w-4" />
-                )}
-              </button>
-            )}
+          {/* Separate containers for Logo & Collapse/Close Button — never overlap */}
+          <div
+            className={`pt-0.5 pb-4 flex ${
+              isCollapsed
+                ? 'flex-col items-center gap-3'
+                : 'flex-row items-center justify-between gap-3.5'
+            }`}
+          >
+            {/* Dedicated Logo Container */}
+            <div className="flex min-w-0 shrink-0 items-center justify-center px-1">
+              <BrandLogo to="/dashboard" showTagline collapsed={isCollapsed} />
+            </div>
+
+            {/* Dedicated Button Container */}
+            <div className="flex shrink-0 items-center justify-center">
+              {isMobile ? (
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(false)}
+                  aria-label="Close navigation"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E9DDFC] bg-white text-[#756C88] shadow-xs transition-colors hover:border-[#C084FC] hover:text-[#191329]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setCollapsed((v) => !v)}
+                  aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                  className="hidden h-8 w-8 items-center justify-center rounded-xl border border-[#E9DDFC] bg-white/95 text-[#5E5470] shadow-xs transition-colors hover:border-[#C084FC] hover:text-[#9333EA] lg:inline-flex"
+                >
+                  {isCollapsed ? (
+                    <ChevronRight className="h-4 w-4" />
+                  ) : (
+                    <ChevronLeft className="h-4 w-4" />
+                  )}
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Seorina Profile Card matching reference */}
@@ -132,26 +148,41 @@ export function AppLayout({
                     <span aria-hidden="true">💜</span>
                   </p>
                   <p className="truncate text-[11px] font-medium text-[#756C88]">
-                    Level {PLACEHOLDER_COMPANION.relationshipLevel} • Bestie
+                    Level {progress.level} • {progress.title}
                   </p>
                   <p className="text-[10px] font-semibold text-[#9333EA]">
-                    2,840 / 3,500 XP
+                    {progress.currentXpInLevel.toLocaleString()} /{' '}
+                    {progress.requiredXpForLevel.toLocaleString()} XP
                   </p>
                 </div>
               </div>
 
               <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#EDE9FE]">
                 <motion.div
-                  initial={{ width: 0 }}
+                  initial={false}
                   animate={{ width: `${xpPercent}%` }}
-                  transition={{ duration: 0.75, ease: 'easeOut' }}
+                  transition={{ duration: 0.65, ease: 'easeOut' }}
                   className="h-full rounded-full bg-gradient-to-r from-[#9333EA] via-[#A855F7] to-[#C084FC]"
                 />
               </div>
 
               <div className="mt-2.5 flex items-center justify-center gap-1.5 rounded-xl border border-amber-200/80 bg-gradient-to-r from-amber-50 via-orange-50 to-pink-50 py-1.5 text-[11px] font-semibold text-amber-700">
-                <Flame className="h-3.5 w-3.5 text-orange-500" />
-                {PLACEHOLDER_COMPANION.streakDays} Day Streak
+                <motion.span
+                  animate={
+                    stats.current_streak > 0
+                      ? { scale: [1, 1.18, 1], rotate: [-4, 4, -4] }
+                      : undefined
+                  }
+                  transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                  className="inline-flex"
+                >
+                  <Flame
+                    className={`h-3.5 w-3.5 ${
+                      stats.current_streak > 0 ? 'text-orange-500' : 'text-amber-400'
+                    }`}
+                  />
+                </motion.span>
+                {stats.current_streak} Day Streak
               </div>
             </motion.div>
           ) : (
@@ -314,9 +345,15 @@ export function AppLayout({
 
             <div className="flex items-center gap-2.5 shrink-0">
               <Link
-                to="/settings"
+                to="/settings?tab=notifications"
                 aria-label="Notifications & greetings"
-                className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E9DDFC] bg-white text-[#3F3652] transition-colors hover:border-[#C084FC] hover:text-[#9333EA]"
+                title="Notifications"
+                className={`relative inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${
+                  location.pathname === '/settings' &&
+                  new URLSearchParams(location.search).get('tab') === 'notifications'
+                    ? 'border-[#C084FC] bg-[#F0EAFF] text-[#7E22CE] shadow-[0_4px_12px_-4px_rgba(147,51,234,0.35)]'
+                    : 'border-[#E9DDFC] bg-white text-[#3F3652] hover:border-[#C084FC] hover:text-[#9333EA]'
+                }`}
               >
                 <Bell className="h-4 w-4" />
                 <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#EC4899] ring-2 ring-white" />

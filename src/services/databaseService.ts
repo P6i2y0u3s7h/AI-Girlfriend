@@ -221,6 +221,68 @@ export const databaseService = {
     return data as UserPreferencesRow;
   },
 
+  async getNotificationPreferences(userId: string): Promise<{
+    notifications_enabled: boolean;
+    greeting_frequency: 'off' | 'daily' | 'twice_daily' | 'weekly';
+    morning_greeting_enabled: boolean;
+    night_greeting_enabled: boolean;
+    daily_checkin_enabled: boolean;
+    love_notes_enabled: boolean;
+    birthday_reminders_enabled: boolean;
+    birthday_date: string | null;
+  } | null> {
+    const client = requireClient();
+    const { data, error } = await client
+      .from('user_preferences')
+      .select(
+        'notifications_enabled, greeting_frequency, morning_greeting_enabled, night_greeting_enabled, daily_checkin_enabled, love_notes_enabled, birthday_reminders_enabled, birthday_date'
+      )
+      .eq('user_id', userId)
+      .maybeSingle();
+    if (error) throw error;
+    return data;
+  },
+
+  async upsertNotificationPreferences(input: {
+    user_id: string;
+    notifications_enabled: boolean;
+    greeting_frequency: 'off' | 'daily' | 'twice_daily' | 'weekly';
+    morning_greeting_enabled: boolean;
+    night_greeting_enabled: boolean;
+    daily_checkin_enabled: boolean;
+    love_notes_enabled: boolean;
+    birthday_reminders_enabled: boolean;
+    birthday_date: string | null;
+  }): Promise<void> {
+    const client = requireClient();
+    const { error } = await client
+      .from('user_preferences')
+      .upsert(input, { onConflict: 'user_id' });
+    if (error) throw error;
+  },
+
+  async getMatureMode(userId: string): Promise<boolean> {
+    const client = requireClient();
+    const { data, error } = await client
+      .from('user_preferences')
+      .select('mature_mode_enabled')
+      .eq('user_id', userId)
+      .maybeSingle();
+    if (error) throw error;
+    return Boolean((data as { mature_mode_enabled?: boolean } | null)?.mature_mode_enabled);
+  },
+
+  async setMatureMode(userId: string, enabled: boolean): Promise<void> {
+    const client = requireClient();
+    const { error } = await client
+      .from('user_preferences')
+      .upsert(
+        { user_id: userId, mature_mode_enabled: enabled },
+        { onConflict: 'user_id' }
+      );
+    if (error) throw error;
+  },
+
   // Mood History
   async listMoodHistory(limit = 30): Promise<MoodHistoryRow[]> {
     const client = requireClient();
