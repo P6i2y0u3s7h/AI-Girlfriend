@@ -15,6 +15,8 @@ import {
   Sparkles,
   Square,
   Trash2,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -24,6 +26,7 @@ import { MoodBadge } from '../components/ui/MoodBadge';
 import { NoticeBanner } from '../components/ui/NoticeBanner';
 import { useAuth } from '../context/AuthContext';
 import { useLocalStorage } from '../hooks/useLocalStorage';
+import { useSeorinaVoice } from '../hooks/useSeorinaVoice';
 import { DEFAULT_PERSONALITY, PLACEHOLDER_COMPANION } from '../data/mockData';
 import { aiService, type ChatLanguage } from '../services/aiService';
 import { databaseService } from '../services/databaseService';
@@ -89,6 +92,9 @@ export function ChatPage() {
 
   const abortRef = useRef<AbortController | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
+  const voice = useSeorinaVoice(
+    language === 'Hindi' ? 'hi-IN' : language === 'English' ? 'en-US' : 'en-IN'
+  );
 
   const scrollToBottom = useCallback((behavior: ScrollBehavior = 'smooth') => {
     window.setTimeout(() => {
@@ -317,6 +323,13 @@ export function ChatPage() {
           scrollToBottom('auto');
         },
       });
+
+      // Speak Seorina's reply automatically when auto-speak is enabled
+      if (streamedText.trim() && voice.autoSpeak && !voice.muted && voice.isSupported) {
+        voice.speak(streamedText, {
+          mood: moodForTurn ?? (moodTrackingEnabled ? currentMood : undefined),
+        });
+      }
 
       // Persist completed assistant message in Supabase
       if (streamedText.trim() && conversationId && user && isConfigured) {
@@ -665,6 +678,24 @@ export function ChatPage() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                onClick={() => voice.setAutoSpeak(!voice.autoSpeak)}
+                title={voice.autoSpeak ? 'Disable auto-speak' : 'Enable auto-speak'}
+                aria-label={voice.autoSpeak ? 'Disable auto-speak' : 'Enable auto-speak'}
+                className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors ${
+                  voice.autoSpeak && !voice.muted
+                    ? 'border-[#F472B6]/50 bg-[#F472B6]/20 text-[#FBCFE8]'
+                    : 'border-white/12 bg-white/[0.04] text-[#8C7EA6] hover:text-white'
+                }`}
+              >
+                {voice.autoSpeak && !voice.muted ? (
+                  <Volume2 className="h-3.5 w-3.5" />
+                ) : (
+                  <VolumeX className="h-3.5 w-3.5" />
+                )}
+              </button>
+
+              <button
+                type="button"
                 onClick={() => {
                   setShowSearch((v) => !v);
                   if (showSearch) setSearchQuery('');
@@ -826,6 +857,20 @@ export function ChatPage() {
                             }`}
                           >
                             <span>{formatTime(msg.created_at)}</span>
+                            {!isUser && voice.isSupported && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  voice.speak(msg.content, {
+                                    mood: moodTrackingEnabled ? currentMood : undefined,
+                                  })
+                                }
+                                title="Listen to Seorina"
+                                className="opacity-70 transition-opacity hover:text-[#F472B6] hover:opacity-100"
+                              >
+                                <Volume2 className="h-3 w-3" />
+                              </button>
+                            )}
                             {isUser && (
                               <button
                                 type="button"

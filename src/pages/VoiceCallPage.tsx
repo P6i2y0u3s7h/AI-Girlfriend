@@ -8,8 +8,10 @@ import {
   History,
   Mic,
   MicOff,
+  Pause,
   PhoneCall,
   PhoneOff,
+  Play,
   Send,
   SlidersHorizontal,
   Volume2,
@@ -21,16 +23,17 @@ import { AishaAvatar, type AvatarState } from '../components/ui/AishaAvatar';
 import { useAuth } from '../context/AuthContext';
 import { useCallTimer } from '../hooks/useCallTimer';
 import { useLocalStorage } from '../hooks/useLocalStorage';
+import { useSeorinaVoice } from '../hooks/useSeorinaVoice';
 import { useVoiceVisualizer } from '../hooks/useVoiceVisualizer';
 import { DEFAULT_PERSONALITY } from '../data/mockData';
 import { aiService, type GrokMessageInput } from '../services/aiService';
 import { databaseService } from '../services/databaseService';
+import { isLikelyFemaleVoice } from '../services/voiceService';
 import type { PersonalityConfig } from '../types';
 import type { CallHistoryRow } from '../types/database';
 
 type CallPhase = 'idle' | 'listening' | 'thinking' | 'speaking';
 
-// Minimal typing for browser SpeechRecognition (Web Speech API)
 interface BrowserSpeechRecognition {
   continuous: boolean;
   interimResults: boolean;
@@ -62,9 +65,9 @@ function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
 }
 
 const langOptions = [
-  { label: 'English (India)', code: 'en-IN', grokLang: 'Hinglish' as const },
-  { label: 'English (US)', code: 'en-US', grokLang: 'English' as const },
-  { label: 'Hindi (India)', code: 'hi-IN', grokLang: 'Hindi' as const },
+  { label: 'Hinglish / Indian English', code: 'en-IN', apiLang: 'Hinglish' as const },
+  { label: 'Hindi (India)', code: 'hi-IN', apiLang: 'Hindi' as const },
+  { label: 'English (US)', code: 'en-US', apiLang: 'English' as const },
 ];
 
 export function VoiceCallPage() {
@@ -77,24 +80,19 @@ export function VoiceCallPage() {
   const [inCall, setInCall] = useState(false);
   const [phase, setPhase] = useState<CallPhase>('idle');
   const [muted, setMuted] = useState(false);
-  const [speakerOff, setSpeakerOff] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [permissionDenied, setPermissionDenied] = useState(false);
 
   const [transcript, setTranscript] = useState('');
   const [assistantText, setAssistantText] = useState('');
   const [fallbackInput, setFallbackInput] = useState('');
-
-  // Voice & TTS settings
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
-  const [selectedVoiceURI, setSelectedVoiceURI] = useState('');
-  const [speechRate, setSpeechRate] = useState(1.0);
   const [langCode, setLangCode] = useState('en-IN');
 
-  // Side drawer (settings + call history)
   const [drawerTab, setDrawerTab] = useState<'settings' | 'history' | null>(null);
   const [callHistory, setCallHistory] = useState<CallHistoryRow[]>([]);
   const [mediaStream, setMediaStream] = useState<MediaStream | null>(null);
+
+  const voice = useSeorinaVoice(langCode);
 
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -102,12 +100,9 @@ export function VoiceCallPage() {
   const callStartRef = useRef<number | null>(null);
   const inCallRef = useRef(false);
   const mutedRef = useRef(false);
-  const speakerOffRef = useRef(false);
   const phaseRef = useRef<CallPhase>('idle');
 
   const sttSupported = Boolean(getSpeechRecognitionCtor());
-  const ttsSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
-
   const { seconds, formatted } = useCallTimer(inCall);
   const { levels } = useVoiceVisualizer(
     mediaStream,
@@ -124,35 +119,9 @@ export function VoiceCallPage() {
   }, [muted]);
 
   useEffect(() => {
-    speakerOffRef.current = speakerOff;
-  }, [speakerOff]);
-
-  useEffect(() => {
     phaseRef.current = phase;
   }, [phase]);
 
-  // Load available browser TTS voices
-  useEffect(() => {
-    if (!ttsSupported) return;
-    const loadVoices = () => {
-      const list = window.speechSynthesis.getVoices();
-      setVoices(list);
-      if (list.length > 0 && !selectedVoiceURI) {
-        const preferred =
-          list.find((v) => /female|samantha|zira|veena|karen|aria/i.test(v.name)) ??
-          list.find((v) => v.lang.startsWith('en')) ??
-          list[0];
-        if (preferred) setSelectedVoiceURI(preferred.voiceURI);
-      }
-    };
-    loadVoices();
-    window.speechSynthesis.onvoiceschanged = loadVoices;
-    return () => {
-      window.speechSynthesis.onvoiceschanged = null;
-    };
-  }, [ttsSupported, selectedVoiceURI]);
-
-  // Load Supabase call history
   useEffect(() => {
     if (!isConfigured || !user) return;
     databaseService
@@ -171,12 +140,6 @@ export function VoiceCallPage() {
     }
     recognitionRef.current = null;
   }, []);
-
-  const stopSpeech = useCallback(() => {
-    if (ttsSupported) {
-      window.speechSynthesis.cancel();
-    }
-  }, [ttsSupported]);
 
   const startListening = useCallback(() => {
     if (!inCallRef.current || mutedRef.current) return;
@@ -222,9 +185,8 @@ export function VoiceCallPage() {
     rec.onend = () => {
       const spoken = finalUtterance.trim();
       if (spoken && inCallRef.current) {
-        void sendToGrokAndSpeak(spoken);
+        void sendToGroqAndSpeak(spoken);
       } else if (inCallRef.current && !mutedRef.current && phaseRef.current === 'listening') {
-        // Restart listening smoothly if user paused silently
         window.setTimeout(() => startListening(), 250);
       }
     };
@@ -239,56 +201,10 @@ export function VoiceCallPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [langCode, stopRecognition]);
 
-  const speakResponse = useCallback(
-    (text: string) => {
-      if (!ttsSupported || speakerOffRef.current || !text.trim()) {
-        if (inCallRef.current && !mutedRef.current && sttSupported) {
-          startListening();
-        } else {
-          setPhase('idle');
-        }
-        return;
-      }
-
-      stopSpeech();
-      const utterance = new SpeechSynthesisUtterance(text);
-      const chosen = voices.find((v) => v.voiceURI === selectedVoiceURI);
-      if (chosen) utterance.voice = chosen;
-      utterance.lang = langCode;
-      utterance.rate = speechRate;
-      utterance.pitch = 1.05;
-
-      utterance.onstart = () => setPhase('speaking');
-      utterance.onend = () => {
-        if (inCallRef.current && !mutedRef.current && sttSupported) {
-          startListening();
-        } else {
-          setPhase('idle');
-        }
-      };
-      utterance.onerror = () => {
-        setPhase('idle');
-      };
-
-      setPhase('speaking');
-      window.speechSynthesis.speak(utterance);
-    },
-    [
-      ttsSupported,
-      voices,
-      selectedVoiceURI,
-      langCode,
-      speechRate,
-      stopSpeech,
-      sttSupported,
-      startListening,
-    ]
-  );
-
-  const sendToGrokAndSpeak = useCallback(
+  const sendToGroqAndSpeak = useCallback(
     async (userText: string) => {
       stopRecognition();
-      stopSpeech();
+      voice.stop();
       setErrorMsg(null);
       setAssistantText('');
       setPhase('thinking');
@@ -303,7 +219,7 @@ export function VoiceCallPage() {
       abortRef.current = controller;
 
       const activeLang =
-        langOptions.find((l) => l.code === langCode)?.grokLang ?? 'Hinglish';
+        langOptions.find((l) => l.code === langCode)?.apiLang ?? 'Hinglish';
 
       try {
         const reply = await aiService.streamChat({
@@ -323,11 +239,27 @@ export function VoiceCallPage() {
           { role: 'assistant' as const, content: reply },
         ].slice(-12);
 
-        speakResponse(reply);
+        if (voice.autoSpeak && !voice.muted && voice.isSupported) {
+          voice.speak(reply, {
+            preferredLang: langCode,
+            onStart: () => setPhase('speaking'),
+            onEnd: () => {
+              if (inCallRef.current && !mutedRef.current && sttSupported) {
+                startListening();
+              } else {
+                setPhase('idle');
+              }
+            },
+          });
+        } else if (inCallRef.current && !mutedRef.current && sttSupported) {
+          startListening();
+        } else {
+          setPhase('idle');
+        }
       } catch (err) {
         if (controller.signal.aborted) return;
         setErrorMsg(
-          err instanceof Error ? err.message : 'Failed to reach Grok API.'
+          err instanceof Error ? err.message : 'Failed to reach Groq API.'
         );
         setPhase('idle');
       } finally {
@@ -336,7 +268,7 @@ export function VoiceCallPage() {
         }
       }
     },
-    [langCode, personality, speakResponse, stopRecognition, stopSpeech]
+    [langCode, personality, startListening, stopRecognition, sttSupported, voice]
   );
 
   const handleStartCall = async () => {
@@ -347,7 +279,6 @@ export function VoiceCallPage() {
     historyRef.current = [];
     callStartRef.current = Date.now();
 
-    // Request microphone access for Web Audio API waveform
     if (navigator.mediaDevices?.getUserMedia) {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -379,7 +310,7 @@ export function VoiceCallPage() {
       : new Date().toISOString();
 
     stopRecognition();
-    stopSpeech();
+    voice.stop();
     abortRef.current?.abort();
     abortRef.current = null;
 
@@ -393,15 +324,12 @@ export function VoiceCallPage() {
     setPhase('idle');
     setMuted(false);
 
-    // Log call record in Supabase call_history
     if (isConfigured && user && durationSecs > 0) {
       try {
-        const selectedVoiceName =
-          voices.find((v) => v.voiceURI === selectedVoiceURI)?.name ?? 'Browser Default';
         const logged = await databaseService.logCall({
           user_id: user.id,
           title: 'Voice conversation',
-          voice_preset: selectedVoiceName.slice(0, 40),
+          voice_preset: (voice.activeVoice?.name ?? 'Default Female').slice(0, 40),
           duration_seconds: durationSecs,
           mood: 'calm',
           started_at: startedAt,
@@ -412,26 +340,17 @@ export function VoiceCallPage() {
         // Ignore if database isn't ready
       }
     }
-  }, [
-    isConfigured,
-    mediaStream,
-    seconds,
-    selectedVoiceURI,
-    stopRecognition,
-    stopSpeech,
-    user,
-    voices,
-  ]);
+  }, [isConfigured, mediaStream, seconds, stopRecognition, user, voice]);
 
-  // Cleanup microphone & TTS on unmount
   useEffect(() => {
     return () => {
       stopRecognition();
-      stopSpeech();
+      voice.stop();
       abortRef.current?.abort();
       mediaStream?.getTracks().forEach((t) => t.stop());
     };
-  }, [mediaStream, stopRecognition, stopSpeech]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleToggleMute = () => {
     const next = !muted;
@@ -445,20 +364,23 @@ export function VoiceCallPage() {
     }
   };
 
-  const handleToggleSpeaker = () => {
-    const next = !speakerOff;
-    setSpeakerOff(next);
-    if (next) stopSpeech();
-  };
-
   const handleFallbackSend = (e: FormEvent) => {
     e.preventDefault();
     const text = fallbackInput.trim();
     if (!text || !inCall) return;
     setTranscript(text);
     setFallbackInput('');
-    void sendToGrokAndSpeak(text);
+    void sendToGroqAndSpeak(text);
   };
+
+  const avatarState: AvatarState =
+    phase === 'speaking' && !voice.isPaused
+      ? 'talking'
+      : phase === 'listening'
+        ? 'listening'
+        : phase === 'thinking'
+          ? 'thinking'
+          : 'idle';
 
   const statusLabel = !inCall
     ? 'Tap to start voice conversation'
@@ -469,7 +391,9 @@ export function VoiceCallPage() {
         : phase === 'thinking'
           ? 'Thinking...'
           : phase === 'speaking'
-            ? 'Speaking...'
+            ? voice.isPaused
+              ? 'Voice paused'
+              : 'Speaking...'
             : 'Ready';
 
   const formatDuration = (secs: number) => {
@@ -480,20 +404,10 @@ export function VoiceCallPage() {
     return `${m}:${s}`;
   };
 
-  const avatarState: AvatarState =
-    phase === 'speaking'
-      ? 'talking'
-      : phase === 'listening'
-        ? 'listening'
-        : phase === 'thinking'
-          ? 'thinking'
-          : 'idle';
-
   return (
     <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-[#0B0714] text-white">
       <AmbientBackground />
 
-      {/* Top minimal call bar */}
       <header className="relative z-20 flex h-18 items-center justify-between px-4 sm:px-8">
         <Link
           to="/dashboard"
@@ -540,20 +454,23 @@ export function VoiceCallPage() {
         </div>
       </header>
 
-      {/* Center Stage */}
       <main className="relative z-10 mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-4 pb-8 text-center">
-        {/* Error / permission alert */}
+        {voice.noFemaleVoiceWarning && (
+          <div className="mb-4 flex w-full max-w-md items-start gap-2.5 rounded-2xl border border-[#C084FC]/30 bg-[#C084FC]/10 px-4 py-2.5 text-left text-[11px] text-[#E9D5FF] backdrop-blur-md">
+            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F472B6]" />
+            <span>{voice.noFemaleVoiceWarning}</span>
+          </div>
+        )}
+
         {errorMsg && (
-          <div className="mb-6 flex w-full max-w-md items-start gap-2.5 rounded-2xl border border-rose-500/35 bg-rose-500/12 px-4 py-3 text-left text-xs text-rose-200 backdrop-blur-md">
+          <div className="mb-5 flex w-full max-w-md items-start gap-2.5 rounded-2xl border border-rose-500/35 bg-rose-500/12 px-4 py-3 text-left text-xs text-rose-200 backdrop-blur-md">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
         )}
 
-        {/* Large Animated Aisha Avatar */}
         <AishaAvatar size="hero" state={avatarState} />
 
-        {/* Name & Live Status */}
         <h1 className="mt-8 text-2xl font-bold tracking-tight text-white sm:text-3xl">
           Seorina AI
         </h1>
@@ -564,7 +481,7 @@ export function VoiceCallPage() {
                 ? 'bg-[#C084FC] animate-pulse'
                 : phase === 'thinking'
                   ? 'bg-[#E879F9] animate-pulse'
-                  : phase === 'speaking'
+                  : phase === 'speaking' && !voice.isPaused
                     ? 'bg-[#F472B6] animate-pulse'
                     : 'bg-[#8C7EA6]'
             }`}
@@ -572,23 +489,23 @@ export function VoiceCallPage() {
           {statusLabel}
         </p>
 
-        {/* Web Audio API Waveform */}
+        {/* Audio Waveform */}
         <div className="mt-7 flex h-12 items-center justify-center gap-1.5">
           {levels.map((level, i) => {
             const speakingWave =
-              phase === 'speaking'
+              phase === 'speaking' && !voice.isPaused
                 ? 0.28 + Math.abs(Math.sin((i + 1) * 0.7)) * 0.65
                 : level;
             return (
               <motion.span
                 key={i}
                 animate={
-                  phase === 'speaking'
+                  phase === 'speaking' && !voice.isPaused
                     ? { scaleY: [0.22, speakingWave, 0.28] }
                     : { scaleY: level }
                 }
                 transition={
-                  phase === 'speaking'
+                  phase === 'speaking' && !voice.isPaused
                     ? {
                         duration: 0.7 + (i % 4) * 0.14,
                         repeat: Infinity,
@@ -602,7 +519,7 @@ export function VoiceCallPage() {
           })}
         </div>
 
-        {/* Live Transcript / Response Area */}
+        {/* Live Transcript / Response */}
         <div className="mt-6 min-h-[76px] w-full max-w-lg space-y-2">
           {transcript && (
             <p className="text-xs text-[#B8ADC9]">
@@ -617,7 +534,6 @@ export function VoiceCallPage() {
           )}
         </div>
 
-        {/* Fallback text input when STT unavailable or mic denied */}
         {inCall && (!sttSupported || permissionDenied) && (
           <form
             onSubmit={handleFallbackSend}
@@ -642,7 +558,7 @@ export function VoiceCallPage() {
       </main>
 
       {/* Bottom Controls */}
-      <footer className="relative z-20 flex items-center justify-center gap-5 px-4 pb-10">
+      <footer className="relative z-20 flex flex-wrap items-center justify-center gap-4 px-4 pb-10">
         <button
           type="button"
           onClick={handleToggleMute}
@@ -656,6 +572,21 @@ export function VoiceCallPage() {
         >
           {muted ? <MicOff className="h-6 w-6" /> : <Mic className="h-6 w-6" />}
         </button>
+
+        {voice.isSpeaking && (
+          <button
+            type="button"
+            onClick={voice.togglePause}
+            aria-label={voice.isPaused ? 'Resume voice' : 'Pause voice'}
+            className="flex h-14 w-14 items-center justify-center rounded-full border border-[#C084FC]/45 bg-[#C084FC]/20 text-white backdrop-blur-md transition-all hover:bg-[#C084FC]/30"
+          >
+            {voice.isPaused ? (
+              <Play className="h-5 w-5" />
+            ) : (
+              <Pause className="h-5 w-5" />
+            )}
+          </button>
+        )}
 
         {inCall ? (
           <button
@@ -681,15 +612,15 @@ export function VoiceCallPage() {
 
         <button
           type="button"
-          onClick={handleToggleSpeaker}
-          aria-label={speakerOff ? 'Unmute speaker' : 'Mute speaker'}
+          onClick={() => voice.setMuted(!voice.muted)}
+          aria-label={voice.muted ? 'Unmute speaker' : 'Mute speaker'}
           className={`flex h-14 w-14 items-center justify-center rounded-full border backdrop-blur-md transition-all ${
-            speakerOff
+            voice.muted
               ? 'border-[#C084FC]/50 bg-[#C084FC]/20 text-[#E9D5FF]'
               : 'border-white/15 bg-white/[0.06] text-white hover:bg-white/[0.12]'
           }`}
         >
-          {speakerOff ? (
+          {voice.muted ? (
             <VolumeX className="h-6 w-6" />
           ) : (
             <Volume2 className="h-6 w-6" />
@@ -697,7 +628,7 @@ export function VoiceCallPage() {
         </button>
       </footer>
 
-      {/* Settings / Call History Slide-over Drawer */}
+      {/* Voice Settings & Call History Drawer */}
       <AnimatePresence>
         {drawerTab && (
           <motion.aside
@@ -724,7 +655,7 @@ export function VoiceCallPage() {
               <div className="space-y-5 text-xs">
                 <div>
                   <label className="mb-1.5 block font-medium text-[#E9D5FF]">
-                    Recognition Language
+                    Conversation Language
                   </label>
                   <select
                     value={langCode}
@@ -741,20 +672,21 @@ export function VoiceCallPage() {
 
                 <div>
                   <label className="mb-1.5 block font-medium text-[#E9D5FF]">
-                    Speech Voice (Browser TTS)
+                    Female Voice (Auto-ranked)
                   </label>
-                  {voices.length === 0 ? (
+                  {voice.voices.length === 0 ? (
                     <p className="text-[#8C7EA6]">
                       No browser speech voices detected yet.
                     </p>
                   ) : (
                     <select
-                      value={selectedVoiceURI}
-                      onChange={(e) => setSelectedVoiceURI(e.target.value)}
+                      value={voice.selectedVoiceURI}
+                      onChange={(e) => voice.setSelectedVoiceURI(e.target.value)}
                       className="w-full rounded-2xl border border-white/10 bg-[#171024] px-3 py-2.5 text-white outline-none focus:border-[#C084FC]/60"
                     >
-                      {voices.map((v) => (
+                      {voice.voices.map((v) => (
                         <option key={v.voiceURI} value={v.voiceURI}>
+                          {isLikelyFemaleVoice(v) ? '★ ' : ''}
                           {v.name} ({v.lang})
                         </option>
                       ))}
@@ -764,24 +696,74 @@ export function VoiceCallPage() {
 
                 <div>
                   <div className="mb-1.5 flex justify-between font-medium text-[#E9D5FF]">
-                    <span>Voice Speed</span>
-                    <span>{speechRate.toFixed(2)}x</span>
+                    <span>Speech Speed</span>
+                    <span>{voice.rate.toFixed(2)}x</span>
                   </div>
                   <input
                     type="range"
-                    min={0.75}
-                    max={1.4}
-                    step={0.05}
-                    value={speechRate}
-                    onChange={(e) => setSpeechRate(Number(e.target.value))}
+                    min={0.85}
+                    max={1.15}
+                    step={0.01}
+                    value={voice.rate}
+                    onChange={(e) => voice.setRate(Number(e.target.value))}
                     className="aisha-slider"
                   />
                 </div>
 
-                <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-3.5 text-[11px] leading-relaxed text-[#B8ADC9]">
-                  Pipeline: Mic → Web Speech STT → Groq API (Supabase Edge Function)
-                  → Web Speech TTS playback.
+                <div>
+                  <div className="mb-1.5 flex justify-between font-medium text-[#E9D5FF]">
+                    <span>Voice Pitch (Soft/Sweet)</span>
+                    <span>{voice.pitch.toFixed(2)}</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={1.05}
+                    max={1.2}
+                    step={0.01}
+                    value={voice.pitch}
+                    onChange={(e) => voice.setPitch(Number(e.target.value))}
+                    className="aisha-slider"
+                  />
                 </div>
+
+                <div>
+                  <div className="mb-1.5 flex justify-between font-medium text-[#E9D5FF]">
+                    <span>Voice Volume</span>
+                    <span>{Math.round(voice.volume * 100)}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={voice.volume}
+                    onChange={(e) => voice.setVolume(Number(e.target.value))}
+                    className="aisha-slider"
+                  />
+                </div>
+
+                <label className="flex items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-3 cursor-pointer">
+                  <span className="font-medium text-[#E9D5FF]">Auto-Speak Replies</span>
+                  <input
+                    type="checkbox"
+                    checked={voice.autoSpeak}
+                    onChange={(e) => voice.setAutoSpeak(e.target.checked)}
+                    className="h-4 w-4 accent-[#F472B6]"
+                  />
+                </label>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    voice.speak(
+                      'Hey there! Main Seorina hoon. How was your day today?',
+                      { preferredLang: langCode, mood: 'romantic' }
+                    )
+                  }
+                  className="glow-button w-full rounded-full py-2.5 text-xs font-semibold text-white"
+                >
+                  Preview Seorina’s Voice
+                </button>
               </div>
             ) : (
               <div className="space-y-2.5">
