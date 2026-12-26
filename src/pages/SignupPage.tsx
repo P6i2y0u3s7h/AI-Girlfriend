@@ -13,7 +13,6 @@ import {
   User,
 } from 'lucide-react';
 import { AuthLayout } from '../components/auth/AuthLayout';
-import { GoogleButton } from '../components/auth/GoogleButton';
 import { NoticeBanner } from '../components/ui/NoticeBanner';
 import { useAuth } from '../context/AuthContext';
 
@@ -51,7 +50,7 @@ function getPasswordStrength(password: string): {
 
 export function SignupPage() {
   const navigate = useNavigate();
-  const { signUp, signInWithGoogle, user, isConfigured } = useAuth();
+  const { signUp, user, isConfigured } = useAuth();
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -61,7 +60,6 @@ export function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
@@ -77,7 +75,7 @@ export function SignupPage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (submittingRef.current || submitting || googleLoading) return;
+    if (submittingRef.current || submitting) return;
 
     setErrorMsg(null);
     setSuccessMsg(null);
@@ -123,18 +121,6 @@ export function SignupPage() {
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
-    }
-  };
-
-  const handleGoogle = async () => {
-    if (submitting || googleLoading) return;
-    setErrorMsg(null);
-    setSuccessMsg(null);
-    setGoogleLoading(true);
-    const result = await signInWithGoogle();
-    if (result.error) {
-      setErrorMsg(result.error);
-      setGoogleLoading(false);
     }
   };
 
@@ -321,9 +307,9 @@ export function SignupPage() {
 
         <motion.button
           type="submit"
-          whileHover={{ scale: submitting || googleLoading ? 1 : 1.01 }}
-          whileTap={{ scale: submitting || googleLoading ? 1 : 0.99 }}
-          disabled={submitting || googleLoading}
+          whileHover={{ scale: submitting ? 1 : 1.01 }}
+          whileTap={{ scale: submitting ? 1 : 0.99 }}
+          disabled={submitting}
           className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#A855F7] via-[#9333EA] to-[#7C3AED] px-5 py-3 text-[15px] font-semibold text-white shadow-[0_12px_28px_-10px_rgba(124,58,237,0.58)] transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {submitting ? (
@@ -340,22 +326,7 @@ export function SignupPage() {
         </motion.button>
       </form>
 
-      <div className="my-3.5 flex items-center gap-3">
-        <span className="h-px flex-1 bg-[#E9DDFC]" />
-        <span className="text-[11px] font-medium text-[#5E5470]">
-          or continue with
-        </span>
-        <span className="h-px flex-1 bg-[#E9DDFC]" />
-      </div>
-
-      <GoogleButton
-        onClick={handleGoogle}
-        loading={googleLoading}
-        disabled={submitting}
-        label="Google"
-      />
-
-      <p className="mt-4 text-center text-[12.5px] text-[#3F3652]">
+      <div className="mt-5 border-t border-[#EFE8FD] pt-4 text-center text-[12.5px] text-[#3F3652]">
         Already have an account?{' '}
         <Link
           to="/login"
@@ -363,7 +334,7 @@ export function SignupPage() {
         >
           Log In
         </Link>
-      </p>
+      </div>
     </AuthLayout>
   );
 }

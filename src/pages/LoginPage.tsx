@@ -12,7 +12,6 @@ import {
   Mail,
 } from 'lucide-react';
 import { AuthLayout } from '../components/auth/AuthLayout';
-import { GoogleButton } from '../components/auth/GoogleButton';
 import { NoticeBanner } from '../components/ui/NoticeBanner';
 import { useAuth } from '../context/AuthContext';
 
@@ -25,7 +24,7 @@ const inputBaseClass =
 export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { signIn, signInWithGoogle, user, isConfigured } = useAuth();
+  const { signIn, user, isConfigured } = useAuth();
 
   const [email, setEmail] = useState(() => {
     try {
@@ -44,7 +43,6 @@ export function LoginPage() {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
@@ -61,7 +59,7 @@ export function LoginPage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (submittingRef.current || submitting || googleLoading) return;
+    if (submittingRef.current || submitting) return;
 
     setErrorMsg(null);
     setSuccessMsg(null);
@@ -103,18 +101,6 @@ export function LoginPage() {
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
-    }
-  };
-
-  const handleGoogle = async () => {
-    if (submitting || googleLoading) return;
-    setErrorMsg(null);
-    setSuccessMsg(null);
-    setGoogleLoading(true);
-    const result = await signInWithGoogle();
-    if (result.error) {
-      setErrorMsg(result.error);
-      setGoogleLoading(false);
     }
   };
 
@@ -227,9 +213,9 @@ export function LoginPage() {
 
         <motion.button
           type="submit"
-          whileHover={{ scale: submitting || googleLoading ? 1 : 1.01 }}
-          whileTap={{ scale: submitting || googleLoading ? 1 : 0.99 }}
-          disabled={submitting || googleLoading}
+          whileHover={{ scale: submitting ? 1 : 1.01 }}
+          whileTap={{ scale: submitting ? 1 : 0.99 }}
+          disabled={submitting}
           className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#A855F7] via-[#9333EA] to-[#7C3AED] px-5 py-3 text-[15px] font-semibold text-white shadow-[0_12px_28px_-10px_rgba(124,58,237,0.58)] transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {submitting ? (
@@ -245,15 +231,6 @@ export function LoginPage() {
           )}
         </motion.button>
       </form>
-
-      <div className="mt-4">
-        <GoogleButton
-          onClick={handleGoogle}
-          loading={googleLoading}
-          disabled={submitting}
-          label="Continue with Google"
-        />
-      </div>
 
       <div className="mt-5 border-t border-[#EFE8FD] pt-4 text-center text-[13px] text-[#5E5470]">
         New to Seorina AI?{' '}
