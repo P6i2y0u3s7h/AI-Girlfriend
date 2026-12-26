@@ -103,6 +103,11 @@ export function VoiceCallPage() {
   const inCallRef = useRef(false);
   const mutedRef = useRef(false);
   const phaseRef = useRef<CallPhase>('idle');
+  const silenceTimerRef = useRef<number | null>(null);
+  const finalTranscriptRef = useRef('');
+  const latestInterimRef = useRef('');
+  const turnSubmittedRef = useRef(false);
+  const sendToGroqRef = useRef<((userText: string) => Promise<void>) | null>(null);
 
   const sttSupported = Boolean(getSpeechRecognitionCtor());
   const { seconds, formatted } = useCallTimer(inCall);
@@ -134,14 +139,28 @@ export function VoiceCallPage() {
       });
   }, [isConfigured, user]);
 
-  const stopRecognition = useCallback(() => {
-    try {
-      recognitionRef.current?.stop();
-    } catch {
-      // Ignore already stopped
+  const clearSilenceTimer = useCallback(() => {
+    if (silenceTimerRef.current !== null) {
+      window.clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
     }
-    recognitionRef.current = null;
   }, []);
+
+  const stopRecognition = useCallback(() => {
+    clearSilenceTimer();
+    const rec = recognitionRef.current;
+    recognitionRef.current = null;
+    if (rec) {
+      try {
+        rec.onresult = null;
+        rec.onerror = null;
+        rec.onend = null;
+        rec.stop();
+      } catch {
+        // Ignore already stopped
+      }
+    }
+  }, [clearSilenceTimer]);
 
   const startListening = useCallback(() => {
     if (!inCallRef.current || mutedRef.current) return;
@@ -152,12 +171,26 @@ export function VoiceCallPage() {
     }
 
     stopRecognition();
+    finalTranscriptRef.current = '';
+    latestInterimRef.current = '';
+    turnSubmittedRef.current = false;
+
     const rec = new Ctor();
-    rec.continuous = false;
+    rec.continuous = true;
     rec.interimResults = true;
     rec.lang = langCode;
 
-    let finalUtterance = '';
+    const submitCurrentTurn = () => {
+      if (turnSubmittedRef.current || !inCallRef.current) return;
+      const combined = `${finalTranscriptRef.current} ${latestInterimRef.current}`.trim();
+      if (!combined) return;
+      turnSubmittedRef.current = true;
+      clearSilenceTimer();
+      stopRecognition();
+      console.log('[VOICE] User turn completed:', combined);
+      setTranscript(combined);
+      void sendToGroqRef.current?.(combined);
+    };
 
     rec.onresult = (event) => {
       let interim = '';
@@ -165,12 +198,22 @@ export function VoiceCallPage() {
         const result = event.results[i];
         const piece = result[0]?.transcript ?? '';
         if (result.isFinal) {
-          finalUtterance += ` ${piece}`;
+          finalTranscriptRef.current += ` ${piece}`;
         } else {
           interim += piece;
         }
       }
-      setTranscript((finalUtterance || interim).trim());
+      latestInterimRef.current = interim;
+      const liveText = `${finalTranscriptRef.current} ${interim}`.trim();
+      if (liveText) {
+        console.log('[VOICE] Microphone audio captured:', liveText);
+        setTranscript(liveText);
+        // Reset silence-based turn detection timer (1.3s pause completes the user turn)
+        clearSilenceTimer();
+        silenceTimerRef.current = window.setTimeout(() => {
+          submitCurrentTurn();
+        }, 1300);
+      }
     };
 
     rec.onerror = (event) => {
@@ -180,16 +223,22 @@ export function VoiceCallPage() {
         return;
       }
       if (event.error !== 'no-speech' && event.error !== 'aborted') {
+        console.warn('[VOICE] Recognition error:', event.error);
         setErrorMsg(`Speech recognition error: ${event.error}`);
       }
     };
 
     rec.onend = () => {
-      const spoken = finalUtterance.trim();
+      if (turnSubmittedRef.current) return;
+      const spoken = `${finalTranscriptRef.current} ${latestInterimRef.current}`.trim();
       if (spoken && inCallRef.current) {
-        void sendToGroqAndSpeak(spoken);
+        submitCurrentTurn();
       } else if (inCallRef.current && !mutedRef.current && phaseRef.current === 'listening') {
-        window.setTimeout(() => startListening(), 250);
+        window.setTimeout(() => {
+          if (inCallRef.current && !mutedRef.current && phaseRef.current === 'listening') {
+            startListening();
+          }
+        }, 250);
       }
     };
 
@@ -197,11 +246,11 @@ export function VoiceCallPage() {
     setPhase('listening');
     try {
       rec.start();
+      console.log('[VOICE] Listening started (lang:', langCode, ')');
     } catch {
       // Ignore start race
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [langCode, stopRecognition]);
+  }, [clearSilenceTimer, langCode, stopRecognition]);
 
   const sendToGroqAndSpeak = useCallback(
     async (userText: string) => {
@@ -214,7 +263,7 @@ export function VoiceCallPage() {
       const nextHistory: GrokMessageInput[] = [
         ...historyRef.current,
         { role: 'user' as const, content: userText },
-      ].slice(-12);
+      ].slice(-16);
       historyRef.current = nextHistory;
 
       const controller = new AbortController();
@@ -224,6 +273,7 @@ export function VoiceCallPage() {
         langOptions.find((l) => l.code === langCode)?.apiLang ?? 'Hinglish';
 
       try {
+        console.log('[VOICE] Sending user input to AI backend:', activeLang);
         const reply = await aiService.streamChat({
           messages: nextHistory,
           language: activeLang,
@@ -237,17 +287,29 @@ export function VoiceCallPage() {
 
         if (controller.signal.aborted) return;
 
+        const cleanReply = reply.trim();
+        console.log('[VOICE] AI response received:', cleanReply.slice(0, 120));
+
         historyRef.current = [
           ...historyRef.current,
-          { role: 'assistant' as const, content: reply },
-        ].slice(-12);
+          { role: 'assistant' as const, content: cleanReply },
+        ].slice(-16);
+
+        if (!cleanReply) {
+          throw new Error('Empty response received from AI.');
+        }
 
         if (voice.autoSpeak && !voice.muted && voice.isSupported) {
-          voice.speak(reply, {
+          console.log('[VOICE] AI audio generated (Web Speech female voice)');
+          voice.speak(cleanReply, {
             preferredLang: langCode,
             matureMode: Boolean(personality.matureMode),
-            onStart: () => setPhase('speaking'),
+            onStart: () => {
+              console.log('[VOICE] Audio playback started');
+              setPhase('speaking');
+            },
             onEnd: () => {
+              console.log('[VOICE] Conversation turn completed');
               if (inCallRef.current && !mutedRef.current && sttSupported) {
                 startListening();
               } else {
@@ -255,17 +317,26 @@ export function VoiceCallPage() {
               }
             },
           });
-        } else if (inCallRef.current && !mutedRef.current && sttSupported) {
-          startListening();
         } else {
-          setPhase('idle');
+          console.log('[VOICE] Conversation turn completed (audio muted/unsupported)');
+          if (inCallRef.current && !mutedRef.current && sttSupported) {
+            startListening();
+          } else {
+            setPhase('idle');
+          }
         }
       } catch (err) {
         if (controller.signal.aborted) return;
+        console.error('[VOICE] Turn failed:', err);
         setErrorMsg(
-          err instanceof Error ? err.message : 'Failed to reach Groq API.'
+          err instanceof Error ? err.message : 'Failed to reach AI backend.'
         );
-        setPhase('idle');
+        // Resume listening gracefully after an error so the call never gets stuck
+        if (inCallRef.current && !mutedRef.current && sttSupported) {
+          window.setTimeout(() => startListening(), 1200);
+        } else {
+          setPhase('idle');
+        }
       } finally {
         if (abortRef.current === controller) {
           abortRef.current = null;
@@ -274,6 +345,10 @@ export function VoiceCallPage() {
     },
     [langCode, personality, startListening, stopRecognition, sttSupported, voice]
   );
+
+  useEffect(() => {
+    sendToGroqRef.current = sendToGroqAndSpeak;
+  }, [sendToGroqAndSpeak]);
 
   const handleStartCall = async () => {
     setErrorMsg(null);
@@ -287,6 +362,7 @@ export function VoiceCallPage() {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         setMediaStream(stream);
+        console.log('[VOICE] Microphone initialized');
       } catch {
         setPermissionDenied(true);
         setErrorMsg(
