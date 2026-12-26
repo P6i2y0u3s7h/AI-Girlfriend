@@ -561,19 +561,19 @@ export function VoiceCallPage() {
       </main>
 
       {/* Bottom Controls */}
-      <footer className="relative z-20 flex flex-wrap items-center justify-center gap-4 px-4 pb-10">
+      <footer className="relative z-20 flex flex-wrap items-center justify-center gap-3 px-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:gap-4 sm:px-4 sm:pb-10">
         <button
           type="button"
           onClick={handleToggleMute}
           disabled={!inCall}
           aria-label={muted ? 'Unmute microphone' : 'Mute microphone'}
-          className={`flex h-14 w-14 items-center justify-center rounded-full border backdrop-blur-md transition-all disabled:opacity-40 ${
+          className={`flex h-12 w-12 items-center justify-center rounded-full border backdrop-blur-md transition-all disabled:opacity-40 sm:h-14 sm:w-14 ${
             muted
               ? 'border-[#F472B6]/50 bg-[#FCE7F3] text-[#BE185D]'
               : 'border-[#E9DDFC] bg-white/90 text-[#191329] hover:bg-[#E9DDFC]'
           }`}
         >
-          {muted ? <MicOff className="h-6 w-6" /> : <Mic className="h-6 w-6" />}
+          {muted ? <MicOff className="h-5 w-5 sm:h-6 sm:w-6" /> : <Mic className="h-5 w-5 sm:h-6 sm:w-6" />}
         </button>
 
         {voice.isSpeaking && (
@@ -581,7 +581,7 @@ export function VoiceCallPage() {
             type="button"
             onClick={voice.togglePause}
             aria-label={voice.isPaused ? 'Resume voice' : 'Pause voice'}
-            className="flex h-14 w-14 items-center justify-center rounded-full border border-[#C084FC]/45 bg-[#C084FC]/20 text-[#191329] backdrop-blur-md transition-all hover:bg-[#C084FC]/30"
+            className="flex h-12 w-12 items-center justify-center rounded-full border border-[#C084FC]/45 bg-[#C084FC]/20 text-[#191329] backdrop-blur-md transition-all hover:bg-[#C084FC]/30 sm:h-14 sm:w-14"
           >
             {voice.isPaused ? (
               <Play className="h-5 w-5" />
@@ -596,7 +596,7 @@ export function VoiceCallPage() {
             type="button"
             onClick={handleEndCall}
             aria-label="End call"
-            className="inline-flex h-16 items-center gap-2.5 rounded-full bg-gradient-to-r from-rose-500 to-pink-600 px-8 text-sm font-semibold text-white shadow-[0_0_32px_rgba(244,63,94,0.45)] transition-transform hover:scale-105"
+            className="inline-flex h-13 items-center gap-2 rounded-full bg-gradient-to-r from-rose-500 to-pink-600 px-6 text-sm font-semibold text-white shadow-[0_0_32px_rgba(244,63,94,0.45)] transition-transform hover:scale-105 sm:h-16 sm:gap-2.5 sm:px-8"
           >
             <PhoneOff className="h-5 w-5" />
             End Call
@@ -606,7 +606,7 @@ export function VoiceCallPage() {
             type="button"
             onClick={handleStartCall}
             aria-label="Start voice call"
-            className="glow-button inline-flex h-16 items-center gap-2.5 rounded-full px-9 text-sm font-semibold text-white"
+            className="glow-button inline-flex h-13 items-center gap-2 rounded-full px-6 text-sm font-semibold text-white sm:h-16 sm:gap-2.5 sm:px-9"
           >
             <PhoneCall className="h-5 w-5" />
             Start Voice Call
@@ -617,7 +617,7 @@ export function VoiceCallPage() {
           type="button"
           onClick={() => voice.setMuted(!voice.muted)}
           aria-label={voice.muted ? 'Unmute speaker' : 'Mute speaker'}
-          className={`flex h-14 w-14 items-center justify-center rounded-full border backdrop-blur-md transition-all ${
+          className={`flex h-12 w-12 items-center justify-center rounded-full border backdrop-blur-md transition-all sm:h-14 sm:w-14 ${
             voice.muted
               ? 'border-[#C084FC]/50 bg-[#C084FC]/20 text-[#6B21A8]'
               : 'border-[#E9DDFC] bg-white/90 text-[#191329] hover:bg-[#E9DDFC]'

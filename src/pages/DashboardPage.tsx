@@ -376,7 +376,7 @@ export function DashboardPage() {
               <h3 className="text-sm font-bold text-[#191329]">Today's Mood</h3>
               <Sparkles className="h-4 w-4 text-[#9333EA]" />
             </div>
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid grid-cols-3 gap-1.5 min-[380px]:grid-cols-5 sm:gap-2">
               {selectableMoods.map(({ id, label, emoji }) => {
                 const active = selectedMood === id;
                 return (

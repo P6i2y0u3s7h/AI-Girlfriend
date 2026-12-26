@@ -148,7 +148,7 @@ export function PersonalityPage() {
           <GlassCard className="p-6 space-y-5">
             <div>
               <h2 className="text-base font-semibold text-[#191329]">Response Length</h2>
-              <div className="mt-3 grid grid-cols-3 gap-2.5">
+              <div className="mt-3 grid grid-cols-1 gap-2 min-[360px]:grid-cols-3 sm:gap-2.5">
                 {(['Concise', 'Balanced', 'Expressive'] as const).map((len) => {
                   const active = config.responseLength === len;
                   return (

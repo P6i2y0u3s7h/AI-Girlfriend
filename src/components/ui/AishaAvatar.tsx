@@ -29,8 +29,8 @@ const sizeMap = {
   sm: { outer: 'h-9 w-9', pad: 'p-[1.5px]', icon: 'h-4 w-4', dot: 'h-2.5 w-2.5 right-0 bottom-0' },
   md: { outer: 'h-12 w-12', pad: 'p-[2px]', icon: 'h-5 w-5', dot: 'h-3 w-3 right-0 bottom-0' },
   lg: { outer: 'h-20 w-20', pad: 'p-[2.5px]', icon: 'h-8 w-8', dot: 'h-4 w-4 right-1 bottom-1' },
-  xl: { outer: 'h-36 w-36 sm:h-44 sm:w-44', pad: 'p-[3px]', icon: 'h-14 w-14', dot: 'h-5 w-5 right-3 bottom-3' },
-  hero: { outer: 'h-48 w-48 sm:h-56 sm:w-56', pad: 'p-[3px]', icon: 'h-16 w-16', dot: 'h-5 w-5 right-4 bottom-4' },
+  xl: { outer: 'h-28 w-28 min-[360px]:h-36 min-[360px]:w-36 sm:h-44 sm:w-44', pad: 'p-[3px]', icon: 'h-12 w-12 sm:h-14 sm:w-14', dot: 'h-4 w-4 sm:h-5 sm:w-5 right-2 bottom-2 sm:right-3 sm:bottom-3' },
+  hero: { outer: 'h-36 w-36 min-[360px]:h-44 min-[360px]:w-44 sm:h-56 sm:w-56', pad: 'p-[3px]', icon: 'h-14 w-14 sm:h-16 sm:w-16', dot: 'h-4 w-4 sm:h-5 sm:w-5 right-3 bottom-3 sm:right-4 sm:bottom-4' },
 };
 
 const stateMeta: Record<

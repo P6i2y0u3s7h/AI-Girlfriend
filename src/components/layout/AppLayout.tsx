@@ -321,7 +321,7 @@ export function AppLayout({
         }`}
       >
         {!hideHeader && (
-          <header className="sticky top-0 z-20 flex h-15 items-center justify-between gap-4 border-b border-[#E9DDFC]/80 bg-white/75 px-4 backdrop-blur-xl sm:px-6 lg:px-7">
+          <header className="sticky top-0 z-20 flex h-15 items-center justify-between gap-2.5 border-b border-[#E9DDFC]/80 bg-white/75 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-xl sm:gap-4 sm:px-6 lg:px-7">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"

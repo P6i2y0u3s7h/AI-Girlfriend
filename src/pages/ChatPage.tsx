@@ -1179,7 +1179,7 @@ export function ChatPage() {
                                 rows={2}
                                 value={editingText}
                                 onChange={(e) => setEditingText(e.target.value)}
-                                className="w-full min-w-[180px] rounded-xl border border-white/40 bg-white/20 px-3 py-2 text-sm text-white outline-none"
+                                className="w-full min-w-0 rounded-xl border border-white/40 bg-white/20 px-3 py-2 text-sm text-white outline-none"
                               />
                               <div className="flex justify-end gap-2 text-xs">
                                 <button
@@ -1409,7 +1409,7 @@ export function ChatPage() {
           </div>
 
           {/* Bottom Floating Action Row + Two-Row Composer Card */}
-          <div className="bg-gradient-to-t from-[#FAF7FF] via-[#FAF7FF]/95 to-transparent px-3 pt-2 pb-3 sm:px-6 sm:pb-4">
+          <div className="bg-gradient-to-t from-[#FAF7FF] via-[#FAF7FF]/95 to-transparent px-2.5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-4">
             <div className="mx-auto max-w-3xl">
               {/* Memory suggestion pill */}
               {memoryEnabled && pendingMemories.length > 0 && (
@@ -1447,8 +1447,8 @@ export function ChatPage() {
                 </div>
               )}
 
-              {/* Quick Action Pill Row (Centered, NO clipping/scrollbar!) */}
-              <div className="mb-2.5 flex items-center justify-center gap-2.5">
+              {/* Quick Action Pill Row (Centered, wraps cleanly on small phones) */}
+              <div className="mb-2.5 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
                 <Link
                   to="/voice"
                   className="inline-flex items-center gap-1.5 rounded-2xl border border-[#C084FC] bg-white px-4 py-2 text-xs font-bold text-[#581C87] shadow-[0_6px_16px_-8px_rgba(147,51,234,0.35)] transition-all hover:bg-[#F2EBFF]"
@@ -1504,8 +1504,8 @@ export function ChatPage() {
                 </div>
 
                 {/* Row 2: + | Deep Think | Auto (HI/EN) | Mic | Send */}
-                <div className="flex items-center justify-between gap-2 border-t border-[#F2EBFF] pt-2">
-                  <div className="flex items-center gap-1.5 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#F2EBFF] pt-2">
+                  <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                     <input
                       ref={fileInputRef}
                       type="file"
