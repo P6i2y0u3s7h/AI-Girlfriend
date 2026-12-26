@@ -158,9 +158,9 @@ export function DashboardPage() {
       title="Home"
       subtitle="Your AI Companion, Your Little World."
     >
-      <div className="grid gap-4 xl:grid-cols-12">
+      <div className="grid w-full min-w-0 gap-4 xl:grid-cols-12">
         {/* ================= MAIN LEFT / CENTER COLUMN ================= */}
-        <div className="space-y-4 xl:col-span-8">
+        <div className="min-w-0 space-y-4 xl:col-span-8">
           {/* Scenic Cherry-Blossom Hero Card */}
           <GlassCard
             strong
@@ -215,11 +215,11 @@ export function DashboardPage() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45, delay: 0.14 }}
-                className="mt-5 flex flex-wrap items-center justify-center gap-3"
+                className="mt-5 flex w-full flex-col items-center justify-center gap-2.5 sm:w-auto sm:flex-row sm:gap-3"
               >
                 <Link
                   to="/chat"
-                  className="glow-button inline-flex items-center justify-center gap-2 rounded-full px-7 py-2.5 text-sm font-semibold text-white"
+                  className="glow-button inline-flex w-full max-w-[230px] items-center justify-center gap-2 rounded-full px-7 py-2.5 text-sm font-semibold text-white sm:w-auto"
                 >
                   <MessageCircleHeart className="h-4 w-4" />
                   Start Chat
@@ -227,7 +227,7 @@ export function DashboardPage() {
                 </Link>
                 <Link
                   to="/voice"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#E9DDFC] bg-white/95 px-7 py-2.5 text-sm font-semibold text-[#191329] shadow-[0_6px_18px_-8px_rgba(147,51,234,0.2)] transition-all hover:border-[#C084FC] hover:bg-[#F0EAFF]"
+                  className="inline-flex w-full max-w-[230px] items-center justify-center gap-2 rounded-full border border-[#E9DDFC] bg-white/95 px-7 py-2.5 text-sm font-semibold text-[#191329] shadow-[0_6px_18px_-8px_rgba(147,51,234,0.2)] transition-all hover:border-[#C084FC] hover:bg-[#F0EAFF] sm:w-auto"
                 >
                   <PhoneCall className="h-4 w-4 text-[#7E22CE]" />
                   Start Voice Call
@@ -369,7 +369,7 @@ export function DashboardPage() {
         </div>
 
         {/* ================= RIGHT PANEL ================= */}
-        <aside className="space-y-4 xl:col-span-4">
+        <aside className="min-w-0 space-y-4 xl:col-span-4">
           {/* Today's Mood with expressive emoji cards */}
           <GlassCard className="p-4" delay={0.08}>
             <div className="mb-3 flex items-center justify-between">

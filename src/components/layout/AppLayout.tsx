@@ -278,7 +278,7 @@ export function AppLayout({
   };
 
   return (
-    <div className="relative min-h-screen w-full bg-[#F8F6FF] text-[#191329]">
+    <div className="relative min-h-screen w-full overflow-x-clip bg-[#F8F6FF] text-[#191329]">
       <AmbientBackground />
 
       {/* Desktop Fixed Sidebar */}
@@ -316,12 +316,12 @@ export function AppLayout({
 
       {/* Main Content Area */}
       <div
-        className={`relative z-10 flex min-h-screen flex-col transition-[padding] duration-300 ${
+        className={`relative z-10 flex min-h-screen w-full min-w-0 flex-col transition-[padding] duration-300 ${
           collapsed ? 'lg:pl-20' : 'lg:pl-60'
         }`}
       >
         {!hideHeader && (
-          <header className="sticky top-0 z-20 flex h-15 items-center justify-between gap-2.5 border-b border-[#E9DDFC]/80 bg-white/75 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-xl sm:gap-4 sm:px-6 lg:px-7">
+          <header className="sticky top-0 z-20 flex h-15 w-full items-center justify-between gap-2.5 border-b border-[#E9DDFC]/80 bg-white/75 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-xl sm:gap-4 sm:px-6 lg:px-7">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
@@ -372,8 +372,8 @@ export function AppLayout({
         <main
           className={
             fullBleed
-              ? 'flex-1 w-full p-0'
-              : 'mx-auto w-full max-w-[1460px] flex-1 px-4 py-4 sm:px-5 lg:px-6'
+              ? 'w-full min-w-0 flex-1 p-0'
+              : 'mx-auto w-full min-w-0 max-w-[1460px] flex-1 px-3 py-4 sm:px-5 lg:px-6'
           }
         >
           <PageTransition transitionKey={location.pathname}>
