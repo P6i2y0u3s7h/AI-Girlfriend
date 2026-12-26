@@ -4,6 +4,7 @@ import type { EmotionalMood } from '../services/moodService';
 import {
   detectSpeechLang,
   getMoodProsody,
+  isLikelyMaleVoice,
   pickBestFemaleVoice,
   sortVoicesForSeorina,
   splitIntoNaturalSentences,
@@ -84,7 +85,8 @@ export function useSeorinaVoice(preferredLang = 'en-IN') {
   const activeVoice = useMemo(() => {
     if (prefs.selectedVoiceURI) {
       const found = rawVoices.find((v) => v.voiceURI === prefs.selectedVoiceURI);
-      if (found) return found;
+      // Never stay stuck on a male voice if a better female voice exists
+      if (found && !isLikelyMaleVoice(found)) return found;
     }
     return bestSelection.voice;
   }, [prefs.selectedVoiceURI, rawVoices, bestSelection.voice]);

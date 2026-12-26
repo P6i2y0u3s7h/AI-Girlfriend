@@ -41,9 +41,18 @@ const FEMALE_HINTS = [
   'clara',
   'emma',
   'ava',
+  'aoede',
+  'kore',
+  'leda',
   'google हिन्दी',
   'google uk english female',
   'google us english',
+  // Google TTS Android female voice identifiers (en-IN / hi-IN)
+  'en-in-x-ena',
+  'en-in-x-enc',
+  'en-in-x-ahp',
+  'hi-in-x-hia',
+  'hi-in-x-hic',
 ];
 
 const MALE_HINTS = [
@@ -67,21 +76,26 @@ const MALE_HINTS = [
   'ryan',
   'andrew',
   'brian',
+  // Google TTS Android male voice identifiers (en-IN / hi-IN)
+  'en-in-x-end',
+  'en-in-x-ene',
+  'hi-in-x-hid',
+  'hi-in-x-hie',
 ];
 
 const HINGLISH_MARKERS =
   /\b(hai|hain|hoon|hun|mera|meri|mere|tum|aap|kya|nahi|nahin|pyaar|yaar|acha|accha|theek|thik|kaise|kaisi|batao|mujhe|tumhe|raha|rahi|kar|karo|bhai|jaan|babu|shona|dil|bahut|thoda|zyada|kab|kahan|kyun|aaj|kal|raat|subah|suno|dekho|khush|udas|mann)\b/i;
 
 export function isLikelyMaleVoice(voice: SpeechSynthesisVoice): boolean {
-  const name = voice.name.toLowerCase();
-  if (name.includes('female')) return false;
-  return MALE_HINTS.some((hint) => name.includes(hint));
+  const haystack = `${voice.name} ${voice.voiceURI}`.toLowerCase();
+  if (haystack.includes('female')) return false;
+  return MALE_HINTS.some((hint) => haystack.includes(hint));
 }
 
 export function isLikelyFemaleVoice(voice: SpeechSynthesisVoice): boolean {
-  const name = voice.name.toLowerCase();
+  const haystack = `${voice.name} ${voice.voiceURI}`.toLowerCase();
   if (isLikelyMaleVoice(voice)) return false;
-  return FEMALE_HINTS.some((hint) => name.includes(hint));
+  return FEMALE_HINTS.some((hint) => haystack.includes(hint));
 }
 
 function scoreVoice(voice: SpeechSynthesisVoice, preferredLang: string): number {
@@ -90,10 +104,10 @@ function scoreVoice(voice: SpeechSynthesisVoice, preferredLang: string): number 
   const pref = preferredLang.toLowerCase();
   let score = 0;
 
-  // Strongly penalize masculine voices
-  if (isLikelyMaleVoice(voice)) score -= 80;
+  // Strongly reject masculine voices so they are never picked over a female voice
+  if (isLikelyMaleVoice(voice)) score -= 200;
   // Strongly reward female-sounding voices
-  if (isLikelyFemaleVoice(voice)) score += 60;
+  if (isLikelyFemaleVoice(voice)) score += 120;
   // Prefer modern neural / natural voices (Edge & Chrome)
   if (name.includes('natural') || name.includes('neural') || name.includes('online')) {
     score += 25;
